@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { profile } from "@/lib/content/profile";
+import { ChromaticWaves } from "@/components/effects/chromatic-waves";
 import "./hero.css";
 
 const nameParts = profile.name.split(" ");
@@ -9,19 +9,16 @@ const marqueeText = `${marqueeFirst} — ${marqueeLast}`;
 
 /**
  * Full-viewport editorial hero adapted from the "Skiper 19"-style
- * marquee + portrait-cutout layout: a giant looping name behind a
- * character cutout, a rule line, and a two-block footer. No CTA here by
- * design — the global `Header` (already absolute + white text on this
- * page) supplies navigation, so this section isn't duplicating a second
- * brand/menu. The backdrop is a layered radial glow on near-black (not a
- * flat linear gradient) plus a faint grain texture, matching the
- * restrained, low-opacity "watermark" treatment already used in the
- * Footer instead of a loud, flat AI-gradient look.
+ * marquee layout: a giant looping name over an animated Accenture-purple
+ * chromatic wave background, a rule line, and a two-block footer. No CTA
+ * here by design — the global `Header` (already absolute + white text on
+ * this page) supplies navigation, so this section isn't duplicating a
+ * second brand/menu.
  */
 export function Hero() {
   return (
-    <section className="hero-backdrop relative h-dvh w-full overflow-hidden rounded-b-card text-white">
-      <div aria-hidden className="hero-grain pointer-events-none absolute inset-0 z-0" />
+    <section className="relative h-dvh w-full overflow-hidden rounded-b-card text-white">
+      <ChromaticWaves />
 
       <div
         className="hero-anim-fade-up absolute inset-x-0 top-[18dvh] z-10 overflow-hidden sm:top-[14dvh]"
@@ -31,17 +28,6 @@ export function Hero() {
           <span className="pr-[6vw]">{marqueeText}&nbsp;</span>
           <span className="pr-[6vw]">{marqueeText}&nbsp;</span>
         </div>
-      </div>
-
-      <div className="hero-anim-rise-in pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center">
-        <Image
-          src="/hero/character.png"
-          alt={profile.name}
-          width={321}
-          height={754}
-          priority
-          className="h-[64dvh] w-auto object-contain sm:h-[76dvh]"
-        />
       </div>
 
       <div className="hero-anim-line absolute inset-x-6 bottom-24 z-10 h-0.5 bg-white sm:inset-x-10 sm:bottom-28" />
