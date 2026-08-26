@@ -28,7 +28,7 @@ export function Hero() {
       <div className="relative h-full w-full overflow-hidden rounded-b-card bg-black">
         {reducedMotion ? (
           <Image
-            src="/hero/server-loop-poster.jpg"
+            src="/hero/code-glitch-poster.jpg"
             alt=""
             aria-hidden
             fill
@@ -41,9 +41,9 @@ export function Hero() {
             loop
             muted
             playsInline
-            poster="/hero/server-loop-poster.jpg"
+            poster="/hero/code-glitch-poster.jpg"
             className="absolute inset-0 h-full w-full object-cover"
-            src="/hero/server-loop.mp4"
+            src="/hero/code-glitch.mp4"
           />
         )}
 
