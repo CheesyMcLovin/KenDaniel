@@ -7,23 +7,23 @@
   display: none;
 }
 
-.project-scroll-card {
-  clip-path: inset(15% 0 15% 0 round 2rem);
-  transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  scroll-snap-align: center;
+.project-scroll-viewport {
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
 }
 
-.project-scroll-card[data-active="true"] {
-  clip-path: inset(0 0 0 0 round 2rem);
+@keyframes project-scroll-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
-.project-scroll-card__content {
-  opacity: 0.55;
-  filter: blur(6px);
-  transition: opacity 0.4s ease, filter 0.4s ease;
+.project-scroll-marquee {
+  animation: project-scroll-marquee linear infinite;
 }
 
-.project-scroll-card[data-active="true"] .project-scroll-card__content {
-  opacity: 1;
-  filter: blur(0);
+.project-scroll-marquee:hover {
+  animation-play-state: paused;
 }
