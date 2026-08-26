@@ -136,10 +136,13 @@ const PALETTE: [number, number, number][] = [
   [1, 1, 1],
 ];
 const BACKGROUND = "#000000";
-const FREQUENCY = 2.4;
+// The Originkit component's own defaults (frequency=1, speed=4, cellSize=34,
+// gamma=6, paletteBias=-3 in its 1-10-ish "UI" scale) mapped into the
+// shader's actual units via its mapXUiToShader helpers.
+const FREQUENCY = 0.3;
 const SPEED = 0.2;
-const CELL_SIZE = 20;
-const GAMMA = 3.5;
+const CELL_SIZE = 24;
+const GAMMA = 2.47;
 const PALETTE_BIAS = -0.15;
 
 /** Accenture-purple chromatic dot-wave background, ported from the Originkit
