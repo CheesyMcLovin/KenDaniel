@@ -4,7 +4,11 @@ import { ProjectScroll } from "@/components/home/project-scroll";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import type { Project } from "@/types/project";
 
-/** Renders the project cards as a continuously auto-scrolling marquee — see ProjectScroll for the mechanism. */
+/**
+ * Scroll-driven, not click-driven: vertical scroll through this section
+ * slides the project track sideways 1:1, looping seamlessly — see
+ * ProjectScroll for the mechanism.
+ */
 export function PortfolioSection({ projects }: { projects: Project[] }) {
   return (
     <section id="works">

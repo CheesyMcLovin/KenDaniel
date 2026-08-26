@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { DecryptText } from "@/components/effects/decrypt-text";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { LogoMark, ArrowUpRight } from "@/components/ui/icons";
@@ -10,17 +12,35 @@ import type { Project } from "@/types/project";
 import "./project-scroll.css";
 
 const CARD_CLASS = "w-[85vw] shrink-0 sm:w-[30rem]";
-const SECONDS_PER_CARD = 6;
 
 /**
- * A continuously auto-scrolling marquee of project cards: the track holds
- * two back-to-back copies of the project list and animates from 0 to -50%,
- * so a card that exits one edge is really the next copy entering the
- * other — a seamless loop, not a bounded scroll-jacked slide. Pauses on
- * hover so a card can actually be read.
+ * A pinned section whose track slides sideways 1:1 with page scroll — the
+ * "browsing a shelf" feel. The track holds two back-to-back copies of the
+ * project list and travels a full copy-width over the pin's scroll range,
+ * so by the end the (identical) second copy has seamlessly taken the
+ * first's place: cards genuinely travel off one edge and the loop re-enters
+ * from the other, instead of the old version which just shifted far enough
+ * to reveal the last card and stopped.
  */
 export function ProjectScroll({ projects }: { projects: Project[] }) {
   const reducedMotion = usePrefersReducedMotion();
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [loopWidth, setLoopWidth] = useState(0);
+
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const x = useTransform(scrollYProgress, [0, 1], [0, -loopWidth]);
+
+  useLayoutEffect(() => {
+    function measure() {
+      const track = trackRef.current;
+      if (!track) return;
+      setLoopWidth(track.scrollWidth / 2);
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
 
   if (reducedMotion) {
     return (
@@ -33,16 +53,15 @@ export function ProjectScroll({ projects }: { projects: Project[] }) {
   }
 
   return (
-    <div className="project-scroll-viewport overflow-hidden">
-      <div
-        className="project-scroll-marquee flex w-max gap-6"
-        style={{ animationDuration: `${projects.length * SECONDS_PER_CARD}s` }}
-      >
-        {[0, 1].map((copy) =>
-          projects.map((project) => (
-            <ProjectScrollCard key={`${project.id}-${copy}`} project={project} className={CARD_CLASS} />
-          )),
-        )}
+    <div ref={sectionRef} className="relative" style={{ height: `${(projects.length + 1) * 55}dvh` }}>
+      <div className="project-scroll-viewport sticky top-0 flex h-[85dvh] items-center overflow-hidden sm:h-[80dvh]">
+        <motion.div ref={trackRef} className="flex w-max gap-6 px-[6vw]" style={{ x }}>
+          {[0, 1].map((copy) =>
+            projects.map((project) => (
+              <ProjectScrollCard key={`${project.id}-${copy}`} project={project} className={CARD_CLASS} />
+            )),
+          )}
+        </motion.div>
       </div>
     </div>
   );

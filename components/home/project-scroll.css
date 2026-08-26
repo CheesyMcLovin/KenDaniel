@@ -10,20 +10,3 @@
 .project-scroll-viewport {
   mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
 }
-
-@keyframes project-scroll-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.project-scroll-marquee {
-  animation: project-scroll-marquee linear infinite;
-}
-
-.project-scroll-marquee:hover {
-  animation-play-state: paused;
-}
