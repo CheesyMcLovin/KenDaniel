@@ -1,46 +1,66 @@
+"use client";
+
+import { motion } from "motion/react";
 import { profile } from "@/lib/content/profile";
-import { ChromaticWaves } from "@/components/effects/chromatic-waves";
+import { WordsPullUp } from "@/components/effects/words-pull-up";
+import { PillButton } from "@/components/ui/pill-button";
+import { useContactModal } from "@/components/contact/contact-modal-context";
 import "./hero.css";
 
 const nameParts = profile.name.split(" ");
-const marqueeFirst = nameParts.slice(0, -1).join(" ");
-const marqueeLast = nameParts[nameParts.length - 1];
-const marqueeText = `${marqueeFirst} — ${marqueeLast}`;
+const heroName = nameParts.slice(0, -1).join(" ");
 
 /**
- * Full-viewport editorial hero adapted from the "Skiper 19"-style
- * marquee layout: a giant looping name over an animated Accenture-purple
- * chromatic wave background, a rule line, and a two-block footer. No CTA
- * here by design — the global `Header` (already absolute + white text on
- * this page) supplies navigation, so this section isn't duplicating a
- * second brand/menu.
+ * Full-viewport video hero: a looping reel behind a giant pulled-up name
+ * and a short intro, adapted from the "Prisma" community hero component.
+ * The global `Header` (already absolute + white text on this page) already
+ * supplies site navigation, so — matching this hero's own prior design —
+ * there's no second nav bar duplicating it here.
  */
 export function Hero() {
+  const { openContactModal } = useContactModal();
+
   return (
-    <section className="relative h-dvh w-full overflow-hidden rounded-b-card text-white">
-      <ChromaticWaves />
+    <section className="h-dvh w-full">
+      <div className="relative h-full w-full overflow-hidden rounded-b-card bg-black">
+        {/* No background video yet — the only asset in the repo (reel.webm) has
+            baked-in glitch/text artifacts unsuitable for this layout. Add a
+            <video autoPlay loop muted playsInline className="absolute inset-0
+            h-full w-full object-cover" src="/hero/<file>" /> here once a real
+            clip is available. */}
 
-      <div
-        className="hero-anim-fade-up absolute inset-x-0 top-[18dvh] z-10 overflow-hidden sm:top-[14dvh]"
-        style={{ animationDelay: "500ms" }}
-      >
-        <div className="hero-marquee-track flex w-max leading-none font-semibold whitespace-nowrap text-white/10 text-[14dvh] sm:text-[22dvh]">
-          <span className="pr-[6vw]">{marqueeText}&nbsp;</span>
-          <span className="pr-[6vw]">{marqueeText}&nbsp;</span>
-        </div>
-      </div>
+        <div aria-hidden className="hero-grain pointer-events-none absolute inset-0" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/40 via-black/10 to-black/70" />
 
-      <div className="hero-anim-line absolute inset-x-6 bottom-24 z-10 h-0.5 bg-white sm:inset-x-10 sm:bottom-28" />
+        <div className="absolute inset-x-0 bottom-0 px-6 pb-28 text-white sm:px-10 sm:pb-10">
+          <div className="grid grid-cols-12 items-end gap-6">
+            <div className="col-span-12 lg:col-span-8">
+              <h1 className="leading-[0.85] font-semibold tracking-tight text-[18vw] sm:text-[15vw] lg:text-[11vw]">
+                <WordsPullUp text={heroName} showAsterisk />
+              </h1>
+            </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between px-6 pb-5 text-xs leading-relaxed sm:px-10 sm:pb-8 sm:text-sm">
-        <div className="hero-anim-fade-up" style={{ animationDelay: "1400ms" }}>
-          <p>Associate Software Engineer</p>
-          <p>Full-Stack &amp; AI Builder</p>
-          <p>Computer Engineering, National University Manila</p>
-        </div>
-        <div className="hero-anim-fade-up text-right" style={{ animationDelay: "1550ms" }}>
-          <p>Based in</p>
-          <p>{profile.location}</p>
+            <div className="col-span-12 flex flex-col gap-5 pb-2 lg:col-span-4">
+              <motion.p
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="text-xs text-white/70 sm:text-sm md:text-base"
+              >
+                {profile.summary}
+              </motion.p>
+
+              <motion.div
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <PillButton variant="light" arrow="right" onClick={openContactModal} className="self-start">
+                  Get in touch
+                </PillButton>
+              </motion.div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
