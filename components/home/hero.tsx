@@ -1,10 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "motion/react";
 import { profile } from "@/lib/content/profile";
 import { WordsPullUp } from "@/components/effects/words-pull-up";
 import { PillButton } from "@/components/ui/pill-button";
 import { useContactModal } from "@/components/contact/contact-modal-context";
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import "./hero.css";
 
 const nameParts = profile.name.split(" ");
@@ -19,15 +21,31 @@ const heroName = nameParts.slice(0, -1).join(" ");
  */
 export function Hero() {
   const { openContactModal } = useContactModal();
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <section className="h-dvh w-full">
       <div className="relative h-full w-full overflow-hidden rounded-b-card bg-black">
-        {/* No background video yet — the only asset in the repo (reel.webm) has
-            baked-in glitch/text artifacts unsuitable for this layout. Add a
-            <video autoPlay loop muted playsInline className="absolute inset-0
-            h-full w-full object-cover" src="/hero/<file>" /> here once a real
-            clip is available. */}
+        {reducedMotion ? (
+          <Image
+            src="/hero/server-loop-poster.jpg"
+            alt=""
+            aria-hidden
+            fill
+            priority
+            className="object-cover"
+          />
+        ) : (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            poster="/hero/server-loop-poster.jpg"
+            className="absolute inset-0 h-full w-full object-cover"
+            src="/hero/server-loop.mp4"
+          />
+        )}
 
         <div aria-hidden className="hero-grain pointer-events-none absolute inset-0" />
         <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/40 via-black/10 to-black/70" />
