@@ -1,0 +1,21 @@
+@keyframes scroll-scrub-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+.scroll-scrub-hint svg {
+  animation: scroll-scrub-bounce 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-scrub-hint svg {
+    animation: none;
+  }
+}
