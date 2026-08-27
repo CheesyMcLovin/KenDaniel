@@ -1,5 +1,4 @@
 import { listProjects } from "@/lib/firebase/firestore";
-import { ScrollScrubIntro } from "@/components/home/scroll-scrub-intro";
 import { Hero } from "@/components/home/hero";
 import { ScrollStroke } from "@/components/home/scroll-stroke";
 import { PortfolioSection } from "@/components/home/portfolio-section";
@@ -14,7 +13,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <ScrollScrubIntro />
       <Hero />
       <ScrollExpand
         src="/about/portrait.jpg"
