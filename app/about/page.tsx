@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 
 const skillGroups = [
   { label: "Core competencies", values: profile.skills.coreCompetencies },
+  { label: "Database & cloud", values: profile.skills.databaseAndCloud },
   { label: "Languages", values: profile.skills.languages },
   { label: "Frameworks & libraries", values: profile.skills.frameworks },
   { label: "Tools & platforms", values: profile.skills.tools },
