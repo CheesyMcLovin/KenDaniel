@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { profile, programYears } from "@/lib/content/profile";
 import { RevealFade } from "@/components/effects/reveal-fade";
+import { RevealTextLines } from "@/components/effects/reveal-text-lines";
 import { ScrollFocus } from "@/components/effects/scroll-focus";
 import { ScrollProgressBar } from "@/components/effects/scroll-progress-bar";
 import { DecryptText } from "@/components/effects/decrypt-text";
@@ -43,19 +44,27 @@ export default function AboutPage() {
             <TiltPortrait src="/about/portrait.jpg" alt={profile.name} />
           </RevealFade>
 
-          <p className="text-sm text-black/60">Based in Biñan, Laguna, Philippines — open to remote work worldwide.</p>
+          <p className="text-sm text-black/60">
+            <RevealTextLines
+              delay={200}
+              segments={[{ text: "Based in Biñan, Laguna, Philippines — open to remote work worldwide." }]}
+            />
+          </p>
         </div>
 
         <div className="flex flex-col gap-20">
           <div className="flex flex-col justify-between gap-16">
-            <RevealFade translateY={12}>
-              <p className="text-2xl leading-snug font-medium tracking-tight sm:text-3xl">
-                I build practical software —{" "}
-                <span className="text-muted">
-                  AI security tools, computer vision systems, and workflow automation that ships.
-                </span>
-              </p>
-            </RevealFade>
+            <p className="text-2xl leading-snug font-medium tracking-tight sm:text-3xl">
+              <RevealTextLines
+                segments={[
+                  { text: "I build practical software —" },
+                  {
+                    text: "AI security tools, computer vision systems, and workflow automation that ships.",
+                    className: "text-muted",
+                  },
+                ]}
+              />
+            </p>
 
             <RevealFade delay={80} translateY={12}>
               <div className="grid grid-cols-3 gap-4 border-y border-line py-6">
@@ -131,7 +140,9 @@ export default function AboutPage() {
                           {entry.bullets.length > 0 && (
                             <ul className="mt-3 flex flex-col gap-1 text-sm text-black/70">
                               {entry.bullets.map((bullet) => (
-                                <li key={bullet}>{bullet}</li>
+                                <li key={bullet}>
+                                  <RevealTextLines segments={[{ text: bullet }]} />
+                                </li>
                               ))}
                             </ul>
                           )}
