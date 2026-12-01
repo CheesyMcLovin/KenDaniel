@@ -111,7 +111,13 @@ export default async function ProjectDetailPage({ params }: Props) {
 
           <RevealFade delay={260} translateY={16}>
             <article className="flex flex-col gap-4">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{project.description}</ReactMarkdown>
+              {/* Paragraphs starting with "TODO" are private writing reminders kept in the CMS. */}
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {project.description
+                  .split(/\n\s*\n/)
+                  .filter((paragraph) => !paragraph.trim().startsWith("TODO"))
+                  .join("\n\n")}
+              </ReactMarkdown>
             </article>
           </RevealFade>
         </div>

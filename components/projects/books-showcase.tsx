@@ -23,6 +23,9 @@ export interface BookCfg {
   front?: (x: CanvasRenderingContext2D, w: number, h: number) => void;
   back?: (x: CanvasRenderingContext2D, w: number, h: number) => void;
   spine?: (x: CanvasRenderingContext2D, w: number, h: number) => void;
+  /** Painters for the open spread: inside of the front cover (left) and first page (right). */
+  inside?: (x: CanvasRenderingContext2D, w: number, h: number) => void;
+  firstPage?: (x: CanvasRenderingContext2D, w: number, h: number) => void;
 
   // Image-based covers (png/webp/jpg/...). Takes priority over painters when present. Hosts without CORS headers fall back to the procedural/generated cover. 
   images?: {
@@ -227,7 +230,7 @@ export function BooksShowcase({
     // every place that would use innerWidth/innerHeight reads from `dims`.
     const dims = { w: 0, h: 0 };
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPowerDevice ? 1 : 1.25));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPowerDevice ? 1.25 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.92;
@@ -631,7 +634,18 @@ export function BooksShowcase({
       root.add(float);
       bookRoot.add(root);
 
-      const indexPageMat = std({ map: makeIndexPageTex(cfg.chapters), roughness: 0.92, envMapIntensity: 0.2, side: THREE.DoubleSide });
+      const paintSpread = (painter: (x: CanvasRenderingContext2D, w: number, h: number) => void) => {
+        const c = mkCanvas(1024, 1536);
+        painter(c.getContext('2d')!, 1024, 1536);
+        return tex(c);
+      };
+      // Self-lit so painted pages stay bright and legible against the dark detail backdrop.
+      const spreadMat = (map: THREE.Texture, side: THREE.Side) =>
+        std({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.5, roughness: 0.92, envMapIntensity: 0.2, side });
+      const indexPageMat = cfg.firstPage
+        ? spreadMat(paintSpread(cfg.firstPage), THREE.DoubleSide)
+        : std({ map: makeIndexPageTex(cfg.chapters), roughness: 0.92, envMapIntensity: 0.2, side: THREE.DoubleSide });
+      const insideMat = cfg.inside ? spreadMat(paintSpread(cfg.inside), THREE.FrontSide) : endpaperMat;
 
       const edgeColor = cfg.edge ?? '#eee4cf';
       const mEdge = std({ color: edgeColor, bumpMap: laminateBump, bumpScale: 0.0035, roughness: 0.68, envMapIntensity: 0.3 });
@@ -678,7 +692,7 @@ export function BooksShowcase({
 
       const pivot = new THREE.Group();
       pivot.position.set(-W / 2 - HINGE_OVERLAP, 0, PIVOT_Z);
-      const frontMesh = new THREE.Mesh(coverGeo, [mEdge, mEdge, mEdge, mEdge, mFront, endpaperMat]);
+      const frontMesh = new THREE.Mesh(coverGeo, [mEdge, mEdge, mEdge, mEdge, mFront, insideMat]);
       frontMesh.position.x = (W + OV) / 2;
       frontMesh.castShadow = frontMesh.receiveShadow = true;
       pivot.add(frontMesh);
@@ -748,6 +762,7 @@ export function BooksShowcase({
         cover: new Spring(0, 90, 12),
         coverB: new Spring(0, 90, 12),
         drag: new Spring(0, 160, 16),
+        flat: new Spring(0, 90, 13),
       };
 
       const b: Book = {
@@ -910,7 +925,7 @@ export function BooksShowcase({
         const s = clamp(availW / fit / 2.65, 0.42, 0.92);
         SLOTS.detail = { p: [0, (yw - rootY) / fit, 0.8], r: [-0.02, -0.4, 0.06], s };
       } else {
-        SLOTS.detail = { p: [-1.68, 0.0, 0.85], r: [0.02, -0.44, 0.08], s: 1.06 };
+        SLOTS.detail = { p: [-0.55, -0.05, 0.85], r: [0.05, 0.1, 0.01], s: 1.22 };
       }
     }
 
@@ -1121,6 +1136,8 @@ export function BooksShowcase({
         book.orbPhase = 'return';
         book.orbTarget = 0;
         book.orbXs.set(0);
+        // Re-measure now that the detail panel has rendered this book's text.
+        computeSlots();
         applyMode();
         camTo('detail');
       }, 760);
@@ -1346,7 +1363,8 @@ export function BooksShowcase({
     const timer = new THREE.Timer();
     timer.connect(document);
     const idle = RM ? 0 : 1;
-    const DETAIL_OPEN_ANGLE = 0.88;
+    // Wide screens open the book flat to show its painted spread; phones keep it ajar beside the text panel.
+    const detailOpenAngle = () => (SLOTS.portrait ? 0.88 : 2.75);
     const DETAIL_OPEN_SWAY = 0.035;
 
     function screenPos(b: Book) {
@@ -1404,7 +1422,7 @@ export function BooksShowcase({
       b.orbXs.update(dt);
 
       let coverBase = 0;
-      if (inDetail) coverBase = DETAIL_OPEN_ANGLE + Math.sin(t * 0.8 + b.phase) * DETAIL_OPEN_SWAY * idle;
+      if (inDetail) coverBase = detailOpenAngle() + Math.sin(t * 0.8 + b.phase) * DETAIL_OPEN_SWAY * idle;
       const fan = orbitActive ? clamp(b.orbYv * 0.16, 0, 0.75) : 0;
       const fanB = orbitActive ? clamp(-b.orbYv * 0.16, 0, 0.75) : 0;
       let coverBBase = 0;
@@ -1443,6 +1461,8 @@ export function BooksShowcase({
       s.cover.update(dt);
       s.coverB.update(dt);
       s.drag.update(dt);
+      s.flat.t = inDetail && !SLOTS.portrait ? 1 : 0;
+      s.flat.update(dt);
 
       b.float.position.y = Math.sin(t * 0.7 + b.phase) * 0.035 * idle;
       b.float.rotation.z = Math.sin(t * 0.9 + b.phase * 1.7) * 0.006 * idle;
@@ -1464,7 +1484,7 @@ export function BooksShowcase({
       b.block.position.z = BLOCK_Z - ang * 0.006 + angB * 0.006;
       for (let i = 0; i < PAGE_N; i++) {
         const fl = idle * Math.sin(t * 1.15 + b.phase + i * 0.6) * 0.006 * (1 - i / PAGE_N);
-        b.pages[i].rotation.y = -(ang * b.pageF[i] + Math.max(0, fl));
+        b.pages[i].rotation.y = -(ang * b.pageF[i] * (1 - 0.94 * s.flat.v) + Math.max(0, fl));
       }
       for (let i = 0; i < BACK_PAGE_N; i++) b.pagesB[i].rotation.y = angB * b.pageFB[i];
     }
@@ -1472,7 +1492,7 @@ export function BooksShowcase({
     let rafId = 0;
     let isInViewport = true;
     let lastFrameTime = 0;
-    const frameInterval = 1000 / (lowPowerDevice ? 20 : 30);
+    const frameInterval = lowPowerDevice ? 1000 / 30 : 0;
     function animate(timestamp = performance.now()) {
       if (cancelled || !isInViewport || document.hidden) {
         rafId = 0;
@@ -1544,7 +1564,7 @@ export function BooksShowcase({
       const r = root!.getBoundingClientRect();
       dims.w = Math.max(1, Math.round(r.width));
       dims.h = Math.max(1, Math.round(r.height));
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPowerDevice ? 1 : 1.25));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPowerDevice ? 1.25 : 1.75));
       renderer.setSize(dims.w, dims.h);
       camera.aspect = dims.w / dims.h;
       camera.updateProjectionMatrix();
@@ -1791,16 +1811,16 @@ export function BooksShowcase({
         <div
           ref={dpRef}
           aria-live="polite"
-          className={`absolute right-[7%] top-1/2 z-[15] w-[min(560px,42%)] -translate-y-1/2 pointer-events-none @max-[760px]:right-auto @max-[760px]:left-1/2 @max-[760px]:top-auto @max-[760px]:bottom-[3.5%] @max-[760px]:w-[min(560px,92cqw)] @max-[760px]:-translate-x-1/2 @max-[760px]:translate-y-0 ${panelVisible ? 'visible' : 'invisible delay-[500ms]'
+          className={`absolute right-[4%] top-1/2 z-[15] w-[min(440px,32%)] -translate-y-1/2 pointer-events-none @max-[760px]:right-auto @max-[760px]:left-1/2 @max-[760px]:top-auto @max-[760px]:bottom-[3.5%] @max-[760px]:w-[min(560px,92cqw)] @max-[760px]:-translate-x-1/2 @max-[760px]:translate-y-0 ${panelVisible ? 'visible' : 'invisible delay-[500ms]'
             }`}
         >
-          <h2 className={`m-0 text-[var(--bs-pink)] text-[clamp(52px,5.6cqw,92px)] font-extrabold leading-[0.98] tracking-[-0.015em] @max-[760px]:text-[clamp(36px,9.5cqw,54px)] ${dpChild(50)}`}>
+          <h2 className={`m-0 text-[var(--bs-pink)] text-[clamp(40px,4.2cqw,72px)] font-extrabold leading-[0.98] tracking-[-0.015em] @max-[760px]:text-[clamp(36px,9.5cqw,54px)] ${dpChild(50)}`}>
             {selectedCfg?.title}
           </h2>
-          <p className={`mt-[26px] max-w-[54ch] text-[var(--bs-lav)] text-[clamp(16px,1.25cqw,19px)] leading-[1.65] @max-[760px]:mt-4 @max-[760px]:line-clamp-4 @max-[760px]:text-[15px] ${dpChild(130)}`}>
+          <p className={`mt-[26px] max-w-[54ch] text-[var(--bs-lav)] @min-[761px]:hidden text-[clamp(16px,1.25cqw,19px)] leading-[1.65] @max-[760px]:mt-4 @max-[760px]:line-clamp-4 @max-[760px]:text-[15px] ${dpChild(130)}`}>
             {selectedCfg?.desc}
           </p>
-          <div className={`mt-[34px] flex flex-wrap items-center gap-2 @max-[760px]:mt-[18px] ${dpChild(210)}`}>
+          <div className={`mt-[34px] flex flex-wrap items-center gap-2 @max-[760px]:mt-[18px] @min-[761px]:hidden ${dpChild(210)}`}>
             {selectedCfg?.tags?.map((tag) => (
               <span
                 key={tag}
@@ -1811,7 +1831,7 @@ export function BooksShowcase({
             ))}
             <div className="ml-auto text-[19px] italic text-[var(--bs-peri)]">{selectedCfg?.year}</div>
           </div>
-          <div className={`mt-[26px] border-t border-[var(--bs-lav)]/[0.18] @max-[760px]:mt-4 ${dpChild(270)}`} />
+          <div className={`mt-[26px] border-t border-[var(--bs-lav)]/[0.18] @max-[760px]:mt-4 @min-[761px]:hidden ${dpChild(270)}`} />
           <div
             className={`pointer-events-auto mt-8 inline-flex items-center gap-[10px] rounded-full bg-white/[0.06] p-[10px] shadow-[0_24px_60px_rgba(0,0,0,0.45)] @max-[760px]:mt-[18px] @max-[760px]:flex-wrap @max-[760px]:rounded-[28px] ${dpChild(330)}`}
           >

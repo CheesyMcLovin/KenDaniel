@@ -1,9 +1,11 @@
 "use client";
 
+import { useRef } from "react";
 import dynamic from "next/dynamic";
 import type { BookCfg } from "@/components/projects/books-showcase";
 import type { Project } from "@/types/project";
 import { profile } from "@/lib/content/profile";
+import { useScrollLock } from "@/components/effects/scroll-provider";
 
 // Three.js is large, so it only loads in the browser once this section renders.
 const BooksShowcase = dynamic(() => import("@/components/projects/books-showcase").then((m) => m.BooksShowcase), {
@@ -80,6 +82,104 @@ function paintFront(project: Project, index: number) {
   };
 }
 
+const PAPER = "#faf7ff";
+const INK = "#1b1033";
+const MUTED = "#5b5470";
+const PURPLE = "#a100ff";
+
+function paintPaper(x: CanvasRenderingContext2D, w: number, h: number) {
+  x.fillStyle = PAPER;
+  x.fillRect(0, 0, w, h);
+  x.fillStyle = "rgba(90,60,140,0.05)";
+  for (let i = 0; i < 1400; i++) x.fillRect(Math.random() * w, Math.random() * h, 1.2, 1.2);
+}
+
+function eyebrow(x: CanvasRenderingContext2D, text: string, left: number, y: number) {
+  x.fillStyle = PURPLE;
+  x.font = "700 34px sans-serif";
+  x.fillText(text.toUpperCase(), left, y);
+}
+
+/** Paragraphs from the project write-up, minus internal "TODO" notes. */
+function paragraphs(description: string) {
+  return description
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p && !p.startsWith("TODO"));
+}
+
+function paintInside(project: Project, index: number) {
+  return (x: CanvasRenderingContext2D, w: number, h: number) => {
+    paintPaper(x, w, h);
+    const pad = 96;
+    const { name, tagline } = splitTitle(project.title);
+    eyebrow(x, `Project ${String(index + 1).padStart(2, "0")}`, pad, pad + 30);
+
+    x.fillStyle = INK;
+    x.font = "800 92px sans-serif";
+    let y = pad + 150;
+    for (const line of wrap(x, name, w - pad * 2)) {
+      x.fillText(line, pad, y);
+      y += 100;
+    }
+    if (tagline) {
+      x.fillStyle = MUTED;
+      x.font = "500 42px sans-serif";
+      for (const line of wrap(x, tagline, w - pad * 2)) {
+        x.fillText(line, pad, y);
+        y += 56;
+      }
+    }
+    y += 24;
+    x.fillStyle = PURPLE;
+    x.fillRect(pad, y, 120, 8);
+    y += 90;
+
+    eyebrow(x, "Overview", pad, y);
+    y += 74;
+    x.fillStyle = INK;
+    x.font = "400 52px sans-serif";
+    for (const paragraph of paragraphs(project.description)) {
+      for (const line of wrap(x, paragraph, w - pad * 2)) {
+        if (y > h - pad) return;
+        x.fillText(line, pad, y);
+        y += 72;
+      }
+      y += 30;
+    }
+  };
+}
+
+function paintFirstPage(project: Project) {
+  return (x: CanvasRenderingContext2D, w: number, h: number) => {
+    paintPaper(x, w, h);
+    const pad = 96;
+    eyebrow(x, "Built with", pad, pad + 30);
+    let y = pad + 140;
+    project.techStack.forEach((tech, i) => {
+      x.fillStyle = PURPLE;
+      x.font = "700 44px sans-serif";
+      x.fillText(String(i + 1).padStart(2, "0"), pad, y);
+      x.fillStyle = INK;
+      x.font = "600 52px sans-serif";
+      x.fillText(wrap(x, tech, w - pad * 2 - 110)[0], pad + 110, y);
+      x.fillStyle = "rgba(27,16,51,0.12)";
+      x.fillRect(pad, y + 32, w - pad * 2, 2);
+      y += 112;
+    });
+
+    y = Math.max(y + 60, h * 0.72);
+    eyebrow(x, "Year", pad, y);
+    x.fillStyle = INK;
+    x.font = "800 96px sans-serif";
+    x.fillText(project.createdAt.slice(0, 4), pad, y + 110);
+
+    x.fillStyle = MUTED;
+    x.font = "500 36px sans-serif";
+    x.fillText("Full write-up on the project page →", pad, h - pad);
+  };
+}
+
 export function ProjectBooks({ projects }: { projects: Project[] }) {
   const books: BookCfg[] = projects.map((project, index) => {
     const cover = COVERS[index % COVERS.length];
@@ -92,6 +192,8 @@ export function ProjectBooks({ projects }: { projects: Project[] }) {
       tags: project.techStack,
       chapters: project.techStack,
       front: paintFront(project, index),
+      inside: paintInside(project, index),
+      firstPage: paintFirstPage(project),
       spineBg: cover.bg,
       spineInk: "#ffffff",
       spineFont: "700 42px sans-serif",
@@ -106,12 +208,21 @@ export function ProjectBooks({ projects }: { projects: Project[] }) {
     };
   });
 
+  const frameRef = useRef<HTMLDivElement>(null);
+  const { scrollToElement } = useScrollLock();
+
+  // Bring the whole showcase into view when a book opens, so its close button isn't under the sticky header.
+  function revealOpenBook(book: BookCfg | null) {
+    if (book && frameRef.current) scrollToElement(frameRef.current, 96);
+  }
+
   return (
-    <div className="h-[clamp(560px,calc(100svh-15rem),820px)] w-full overflow-hidden rounded-card">
+    <div ref={frameRef} className="h-[clamp(640px,calc(100svh-8rem),980px)] w-full overflow-hidden rounded-card">
       <BooksShowcase
         books={books}
         heroTitle="Work"
         showNav={false}
+        onBookSelect={revealOpenBook}
         className="h-full"
         themeColors={{
           navy: "#14101f",

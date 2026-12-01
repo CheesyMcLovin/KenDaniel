@@ -9,6 +9,8 @@ interface ScrollLockContextValue {
   startScroll: () => void;
   /** Instantaneous scroll velocity from Lenis (px/frame, signed). Used for scroll-driven effects like chromatic aberration. */
   getScrollVelocity: () => number;
+  /** Smooth-scrolls (through Lenis) so `target`'s top sits `offset` px below the viewport top. */
+  scrollToElement: (target: HTMLElement, offset?: number) => void;
 }
 
 const ScrollLockContext = createContext<ScrollLockContextValue | null>(null);
@@ -88,8 +90,12 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     return lenisRef.current?.velocity ?? 0;
   }
 
+  function scrollToElement(target: HTMLElement, offset = 0) {
+    lenisRef.current?.scrollTo(target, { offset: -offset });
+  }
+
   return (
-    <ScrollLockContext.Provider value={{ stopScroll, startScroll, getScrollVelocity }}>
+    <ScrollLockContext.Provider value={{ stopScroll, startScroll, getScrollVelocity, scrollToElement }}>
       {children}
     </ScrollLockContext.Provider>
   );
