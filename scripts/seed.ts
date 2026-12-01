@@ -42,6 +42,36 @@ TODO: expand with detection model details, hardware setup, and results.`,
     order: 2,
   },
   {
+    slug: "capdev-benchflow-portal",
+    title: "CapDev BenchFlow Portal – Bench Resource Management Platform",
+    summary:
+      "Centralized bench portal with REST APIs for employee information, attendance, training, dashboards, and task management.",
+    description: `Developed REST APIs in Python and FastAPI with PostgreSQL for a centralized bench portal covering employee information, attendance, training, dashboards, and task management.
+
+Integrated services with the frontend and database teams, using GitHub pull requests for code review.`,
+    techStack: ["Python", "FastAPI", "PostgreSQL", "GitHub"],
+    repoUrl: null,
+    liveUrl: null,
+    coverImage: null,
+    featured: true,
+    order: 3,
+  },
+  {
+    slug: "dbcheck",
+    title: "dbcheck – Database Health Check CLI Tool",
+    summary:
+      "Single-binary Rust CLI that health-checks SQL Server and MongoDB concurrently, flagging offline databases, overdue backups, and replica lag.",
+    description: `Built a single-binary Rust CLI that health-checks SQL Server and MongoDB instances concurrently, flagging offline databases, overdue full backups, and replica set lag.
+
+Added configurable thresholds, JSON output, and alert-friendly exit codes for cron and monitoring tools, with unit tests and GitHub Actions CI against Dockerized databases.`,
+    techStack: ["Rust", "Tokio", "SQL Server", "MongoDB", "Docker", "GitHub Actions"],
+    repoUrl: null,
+    liveUrl: null,
+    coverImage: null,
+    featured: true,
+    order: 4,
+  },
+  {
     slug: "digital-ears",
     title: "Digital Ears – Emotion Detection from Speech Signals",
     summary:
@@ -54,7 +84,7 @@ TODO: expand with signal processing pipeline details and accuracy results.`,
     liveUrl: null,
     coverImage: null,
     featured: true,
-    order: 3,
+    order: 5,
   },
   {
     slug: "recruitment-workflow-automation",
@@ -69,7 +99,7 @@ TODO: expand with workflow design details and impact metrics.`,
     liveUrl: null,
     coverImage: null,
     featured: true,
-    order: 4,
+    order: 6,
   },
 ];
 
