@@ -1,8 +1,8 @@
 import { listProjects } from "@/lib/firebase/firestore";
-import { Hero } from "@/components/home/hero";
+import { LandingHero } from "@/components/hero/LandingHero";
+import { bustFrames, heroProjects } from "@/content/hero";
 import { ScrollStroke } from "@/components/home/scroll-stroke";
 import { PortfolioSection } from "@/components/home/portfolio-section";
-import { ServicesSection } from "@/components/home/services-section";
 import { StatsSection } from "@/components/home/stats-section";
 import { ScrollExpand } from "@/components/effects/scroll-expand";
 import { ParallaxGallery } from "@/components/effects/parallax-gallery";
@@ -13,7 +13,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <LandingHero frames={bustFrames} projects={heroProjects} cvHref={null} />
       <ScrollExpand
         src="/about/portrait.jpg"
         alt={profile.name}
@@ -27,7 +27,6 @@ export default async function HomePage() {
       <ScrollStroke />
       <ParallaxGallery />
       <PortfolioSection projects={allProjects} />
-      <ServicesSection />
       <StatsSection projectsCount={allProjects.length} />
     </>
   );

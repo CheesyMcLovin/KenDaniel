@@ -1,0 +1,233 @@
+.hero {
+  /* Accenture's purples on a light lavender. */
+  --bg: #dcc8ff;
+  --accent: #a100ff;
+  --rim: #7500c0;
+  --text: #1a0029;
+  --muted: #53406a;
+  --card: #fff;
+  --card-border: rgb(117 0 192 / 0.16);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  background: radial-gradient(58% 62% at 50% 46%, #f3ebff, transparent) var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist), system-ui, sans-serif;
+}
+
+/* The site header's text is white, so it sits on its own purple bar here. */
+.headerBar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 74px;
+  background: linear-gradient(90deg, #a100ff, #7500c0 70%);
+}
+
+@media (min-width: 640px) {
+  .headerBar {
+    height: 82px;
+  }
+}
+
+.serif {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-weight: 400;
+}
+
+/* ---- rotating role ---- */
+
+.slot {
+  display: block;
+  height: 2.35em;
+  overflow: hidden;
+}
+
+.slotTrack {
+  display: flex;
+  flex-direction: column;
+}
+
+.slotTrack span {
+  display: block;
+  height: 2.35em;
+  line-height: 1.05em;
+  white-space: nowrap;
+}
+
+/* ---- bust ---- */
+
+.bustFrame {
+  position: absolute;
+  inset: 0;
+  /* The render has a flat cut at the bottom; fade it into the background. */
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 97%);
+}
+
+/* ---- project cards ---- */
+
+.cardList {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(117 0 192 / 0.3) transparent;
+}
+
+@media (min-width: 1024px) {
+  .cardList {
+    mask-image: linear-gradient(to top, transparent, #000 44px);
+  }
+}
+
+.card {
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--card);
+  transition: border-color 250ms var(--ease), translate 250ms var(--ease);
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--accent);
+  translate: -3px 0;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--rim);
+  outline-offset: 2px;
+}
+
+.art {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  padding: 12px 14px;
+  background: #efe5ff;
+  color: #460073;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.artRow {
+  display: flex;
+  height: 24px;
+  align-items: center;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 12px;
+}
+
+.artBar {
+  height: 6px;
+  border-radius: 999px;
+  background: #c2a3ff;
+}
+
+.artTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  background: #a100ff;
+  padding: 4px 10px;
+  color: #fff;
+}
+
+.artTerminal {
+  gap: 4px;
+  background: #460073;
+  color: #fff;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+.artMap {
+  background:
+    linear-gradient(24deg, transparent 47%, #fff 47% 52%, transparent 52%),
+    linear-gradient(-38deg, transparent 56%, #fff 56% 60%, transparent 60%),
+    #dcc8ff;
+}
+
+.artThermal {
+  background:
+    radial-gradient(circle at 65% 46%, #fff, #dcafff 9%, #a100ff 20%, transparent 36%),
+    radial-gradient(circle at 26% 62%, #a100ff, transparent 30%),
+    #460073;
+}
+
+.tick {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(70 0 115 / 0.35);
+  transition: width 250ms var(--ease), background-color 250ms var(--ease);
+}
+
+.tick[data-on="true"] {
+  width: 24px;
+  background: #460073;
+}
+
+/* ---- pills ---- */
+
+.pillSolid,
+.pillOutline,
+.iconPill {
+  transition: background-color 250ms var(--ease), border-color 250ms var(--ease), color 250ms var(--ease);
+}
+
+.pillSolid {
+  background: var(--accent);
+  color: #fff;
+}
+
+.pillSolid:hover {
+  background: var(--rim);
+}
+
+.pillOutline {
+  border: 1.5px solid var(--text);
+}
+
+.pillOutline:hover,
+.iconPill:hover {
+  border-color: var(--rim);
+  color: var(--rim);
+}
+
+.iconPill {
+  border: 1px solid var(--card-border);
+  background: #fff;
+}
+
+/* The ask input shows focus on its rounded field (.askField:focus-within) instead. */
+.hero :focus-visible:not(input) {
+  outline: 2px solid var(--rim);
+  outline-offset: 3px;
+}
+
+/* ---- ask bar ---- */
+
+.askField {
+  border: 1px solid var(--card-border);
+  background: #fff;
+  box-shadow: 0 14px 34px -18px rgb(70 0 115 / 0.55);
+}
+
+.askField:focus-within {
+  border-color: var(--accent);
+}
+
+.bubble {
+  border: 1px solid var(--card-border);
+  background: var(--card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick {
+    transition: none;
+  }
+}

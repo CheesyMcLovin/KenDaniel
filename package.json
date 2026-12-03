@@ -16,6 +16,7 @@
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "clsx": "^2.1.1",
     "firebase": "^12.17.0",
     "firebase-admin": "^14.2.0",

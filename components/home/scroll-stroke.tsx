@@ -5,21 +5,13 @@ import { useRef } from "react";
 import { RevealFade } from "@/components/effects/reveal-fade";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 
-const infoColumns = [
-  { label: "role", value: "associate software engineer" },
-  { label: "stack", value: "next.js, firebase" },
-  { label: "location", value: "biñan, laguna, ph" },
-  { label: "focus", value: "ai & security" },
-];
-
 /**
  * Adapted from the "Skiper 19" community component (inspired by comgio.ai) —
  * a scroll-pinned-feeling section where an SVG line draws in step with
  * scroll position. Ported to this codebase's `motion` package (not
  * framer-motion) and reskinned from the source's cream/navy/lime palette to
- * the site's white/black/purple theme. The bottom reveal block's content is
- * this site's own facts (role, stack, location, focus), not the source's
- * placeholder event/ticket copy.
+ * the site's white/black/purple theme. The line runs off the bottom of the
+ * section into the photo gallery that follows.
  */
 export function ScrollStroke() {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,7 +21,7 @@ export function ScrollStroke() {
   return (
     <section
       ref={ref}
-      className="relative mx-auto flex h-[350dvh] w-screen flex-col items-center overflow-hidden bg-background px-4 text-foreground"
+      className="relative mx-auto flex h-[240dvh] w-screen flex-col items-center overflow-hidden bg-background px-4 text-foreground"
     >
       <LinePath
         className="pointer-events-none absolute inset-0 z-0 h-full w-full"
@@ -47,26 +39,6 @@ export function ScrollStroke() {
         <RevealFade delay={100}>
           <p className="max-w-2xl px-4 text-base font-medium text-muted sm:text-xl">Scroll to see it take shape</p>
         </RevealFade>
-      </div>
-
-      <div className="relative z-10 flex min-h-dvh w-full translate-y-[200dvh] flex-col items-center justify-center gap-16 rounded-4xl bg-ink px-4 py-16 text-white sm:gap-20">
-        <h3 className="w-full text-center text-[15.5vw] leading-[0.9] font-bold tracking-tighter lg:text-[16.6vw]">
-          ASE DANIEL
-        </h3>
-        <div className="flex w-full flex-col items-start gap-5 font-medium lg:flex-row lg:justify-between">
-          {[infoColumns.slice(0, 2), infoColumns.slice(2, 4)].map((group, groupIndex) => (
-            <div
-              key={groupIndex}
-              className="flex w-full flex-wrap items-center justify-between gap-12 uppercase lg:w-fit lg:justify-center"
-            >
-              {group.map((column) => (
-                <p key={column.label} className="w-fit text-sm">
-                  {column.label} <br /> {column.value}
-                </p>
-              ))}
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

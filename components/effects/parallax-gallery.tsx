@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 
-// 1) SWAP THESE: real photos, /public/gallery/img-1.jpg .. img-9.jpg.
+// 1) SWAP THESE: real photos, /public/gallery/img-1.jpg .. img-12.jpg.
 const images = [
   "/gallery/img-1.jpg",
   "/gallery/img-2.jpg",
@@ -15,6 +15,9 @@ const images = [
   "/gallery/img-7.jpg",
   "/gallery/img-8.jpg",
   "/gallery/img-9.jpg",
+  "/gallery/img-10.jpg",
+  "/gallery/img-11.jpg",
+  "/gallery/img-12.jpg",
 ];
 
 /**
@@ -56,18 +59,12 @@ export function ParallaxGallery() {
   }, []);
 
   return (
-    <section aria-label="Photo gallery" className="w-full overflow-hidden bg-surface text-black">
-      <div className="flex h-[45dvh] items-center justify-center">
-        <span className="relative max-w-[12ch] text-center text-xs leading-tight tracking-wide text-black/40 uppercase after:absolute after:top-full after:left-1/2 after:h-16 after:w-px after:bg-linear-to-b after:from-black/30 after:to-transparent after:content-['']">
-          Scroll to see
-        </span>
-      </div>
-
+    <section aria-label="Photo gallery" className="w-full overflow-hidden bg-background text-black">
       <div ref={gallery} className="relative box-border flex h-[175dvh] gap-[2vw] overflow-hidden p-[2vw]">
         <Column images={[images[0], images[1], images[2]]} y={reducedMotion ? undefined : y} top="-45%" />
         <Column images={[images[3], images[4], images[5]]} y={reducedMotion ? undefined : y2} top="-95%" />
         <Column images={[images[6], images[7], images[8]]} y={reducedMotion ? undefined : y3} top="-45%" />
-        <Column images={[images[6], images[7], images[8]]} y={reducedMotion ? undefined : y4} top="-75%" />
+        <Column images={[images[9], images[10], images[11]]} y={reducedMotion ? undefined : y4} top="-75%" />
       </div>
     </section>
   );
