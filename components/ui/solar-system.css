@@ -1,0 +1,194 @@
+/* Styles for SolarSystem (components/ui/solar-system.tsx). Ring sizes follow the
+   width of the space the system sits in, not the viewport. */
+
+.solar-frame {
+  container-type: inline-size;
+  width: 100%;
+}
+
+/* Narrow columns (phones): logo-only planets, with the names listed in .solar-caption below. */
+.solar-system {
+  --radius-inner: 50px;
+  --radius-mid: 85px;
+  --radius-outer: 120px;
+  --solar-height: 240px;
+  height: var(--solar-height);
+}
+
+.solar-caption {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgb(0 0 0 / 0.6);
+}
+
+@container (min-width: 360px) {
+  .solar-system {
+    --radius-inner: 60px;
+    --radius-mid: 100px;
+    --radius-outer: 140px;
+    --solar-height: 270px;
+  }
+}
+
+@container (min-width: 480px) {
+  .solar-system {
+    --radius-inner: 80px;
+    --radius-mid: 135px;
+    --radius-outer: 190px;
+    --solar-height: 330px;
+  }
+}
+
+@container (min-width: 640px) {
+  .solar-system {
+    --radius-inner: 120px;
+    --radius-mid: 185px;
+    --radius-outer: 250px;
+    --solar-height: 440px;
+  }
+
+  .solar-caption {
+    display: none;
+  }
+}
+
+@container (min-width: 860px) {
+  .solar-system {
+    --radius-inner: 165px;
+    --radius-mid: 270px;
+    --radius-outer: 360px;
+    --solar-height: 520px;
+  }
+}
+
+@keyframes solar-orbit {
+  from {
+    transform: translate(-50%, -50%) rotateZ(0deg) translateX(var(--orbit-radius));
+  }
+  to {
+    transform: translate(-50%, -50%) rotateZ(-360deg) translateX(var(--orbit-radius));
+  }
+}
+
+/* Counter-rotates each card so it keeps facing the viewer (cancels the 65° X / 10° Y tilt). */
+@keyframes solar-billboard {
+  from {
+    transform: translate(-50%, -50%) rotateZ(0deg) rotateY(10deg) rotateX(-65deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotateZ(360deg) rotateY(10deg) rotateX(-65deg);
+  }
+}
+
+@keyframes solar-pulse {
+  from {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes solar-spin-cw {
+  from {
+    transform: rotateX(65deg) rotateY(-10deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(65deg) rotateY(-10deg) rotateZ(360deg);
+  }
+}
+
+@keyframes solar-spin-ccw {
+  from {
+    transform: rotateX(65deg) rotateY(-10deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(65deg) rotateY(-10deg) rotateZ(-360deg);
+  }
+}
+
+.solar-orbit {
+  animation: solar-orbit var(--orbit-duration) linear infinite;
+  animation-play-state: var(--orbit-play-state);
+}
+
+.solar-billboard {
+  animation: solar-billboard var(--orbit-duration) linear infinite;
+  animation-play-state: var(--orbit-play-state);
+}
+
+.solar-pulse {
+  animation: solar-pulse 4s ease-in-out infinite alternate;
+  animation-play-state: var(--orbit-play-state);
+}
+
+.solar-spin-cw {
+  animation: solar-spin-cw 20s linear infinite;
+  animation-play-state: var(--orbit-play-state);
+}
+
+.solar-spin-ccw {
+  animation: solar-spin-ccw 30s linear infinite;
+  animation-play-state: var(--orbit-play-state);
+}
+
+.solar-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-foreground, #171717);
+  font-weight: 500;
+  white-space: nowrap;
+  user-select: none;
+  cursor: default;
+  pointer-events: auto;
+  box-shadow: 0 6px 18px -8px rgb(70 0 115 / 0.25);
+  transition: border-color 0.3s, box-shadow 0.3s, scale 0.3s;
+}
+
+.solar-label {
+  display: none;
+}
+
+@container (min-width: 640px) {
+  .solar-card {
+    padding: 0.4rem 0.85rem;
+  }
+
+  .solar-label {
+    display: inline;
+  }
+}
+
+@container (min-width: 860px) {
+  .solar-card {
+    font-size: 13px;
+  }
+}
+
+/* A soft round glow; a blur filter renders square inside the 3D-transformed core. */
+.solar-glow {
+  background: radial-gradient(circle, rgb(161 0 255 / 0.28) 0%, rgb(161 0 255 / 0) 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solar-orbit,
+  .solar-billboard,
+  .solar-pulse,
+  .solar-spin-cw,
+  .solar-spin-ccw {
+    animation-play-state: paused;
+  }
+}

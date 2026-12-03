@@ -7,9 +7,9 @@ import { ScrollProgressBar } from "@/components/effects/scroll-progress-bar";
 import { DecryptText } from "@/components/effects/decrypt-text";
 import { CountUp } from "@/components/effects/count-up";
 import { TiltPortrait } from "@/components/about/tilt-portrait";
+import { SkillOrbits } from "@/components/about/skill-orbits";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PillButton } from "@/components/ui/pill-button";
-import { TagChip } from "@/components/ui/tag-chip";
 import { CircleDot } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
@@ -180,23 +180,12 @@ export default function AboutPage() {
 
           <section className="flex flex-col gap-8">
             <DecryptText lines={["Skills"]} level={3} className="text-sm font-medium tracking-wide text-black/45 uppercase" />
-            <div className="flex flex-col gap-6">
-              {skillGroups.map((group, index) => (
-                <RevealFade key={group.label} delay={index * 60} translateY={10}>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:gap-8">
-                    <h3 className="w-48 shrink-0 text-sm text-black/45">{group.label}</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {group.values.map((value) => (
-                        <TagChip
-                          key={value}
-                          className="cursor-default transition-transform duration-200 ease-(--ease-spring-snappy) hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent"
-                        >
-                          {value}
-                        </TagChip>
-                      ))}
-                    </div>
-                  </div>
-                </RevealFade>
+            <div className="flex flex-col gap-10">
+              {skillGroups.map((group) => (
+                <div key={group.label} className="flex flex-col gap-2">
+                  <h3 className="text-sm text-black/45">{group.label}</h3>
+                  <SkillOrbits label={group.label} skills={group.values} />
+                </div>
               ))}
             </div>
           </section>
