@@ -45,7 +45,7 @@ export default function AboutPage() {
 
           <RevealFade translateY={12}>
             <div className="mx-auto max-w-md lg:max-w-none">
-              <TiltPortrait src="/about/portrait.jpg" alt={profile.name} />
+              <TiltPortrait src="/about/seated.jpg" alt={profile.name} />
             </div>
           </RevealFade>
 
