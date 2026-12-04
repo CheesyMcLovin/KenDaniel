@@ -26,18 +26,16 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
   const lockCountRef = useRef(0);
   const [, forceRender] = useState(0);
   const pathname = usePathname();
+  // Set by the browser's back/forward buttons, which should return to where the visitor was.
+  const isHistoryNav = useRef(false);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 1.5,
       lerp: 0.1,
-      syncTouch: true,
-      syncTouchLerp: 0.075,
     });
     lenisRef.current = lenis;
 
@@ -55,13 +53,22 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    const onPopState = () => {
+      isHistoryNav.current = true;
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   // Each route has different content height. Without this, Lenis keeps the
   // previous page's scroll bounds/momentum, which is what makes navigating
   // between pages feel laggy/janky — it's scrolling against stale math.
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    lenis.scrollTo(0, { immediate: true });
+    if (!isHistoryNav.current) lenis.scrollTo(0, { immediate: true, force: true });
+    isHistoryNav.current = false;
     // Let the new route's content paint before recalculating scroll height.
     const timeout = setTimeout(() => lenis.resize(), 50);
     return () => clearTimeout(timeout);

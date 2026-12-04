@@ -19,7 +19,7 @@ export default async function ProjectsPage() {
 
   return (
     <main className="shell flex flex-col gap-10 px-5 pt-10 pb-16 sm:px-8 sm:pt-12 sm:pb-20">
-      <DecryptText lines={["Projects"]} className="text-4xl font-semibold tracking-tight sm:text-5xl" />
+      <DecryptText level={1} lines={["Projects"]} className="text-4xl font-semibold tracking-tight sm:text-5xl" />
 
       {projects.length > 0 && <ProjectBooks projects={projects} />}
 

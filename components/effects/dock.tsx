@@ -142,7 +142,7 @@ export function Dock({
   }
 
   return (
-    <div className={`dock-outer ${className}`}>
+    <div role="navigation" aria-label="Quick links" className={`dock-outer ${className}`}>
       <motion.div
         onMouseMove={({ pageX }) => {
           mouseX.set(pageX);

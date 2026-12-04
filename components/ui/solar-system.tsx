@@ -163,7 +163,7 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
                           ...vars({ "--orbit-duration": duration }),
                         }}
                       >
-                        <span className="flex shrink-0" style={{ color: item.color }}>
+                        <span aria-hidden className="flex shrink-0" style={{ color: item.color }}>
                           {item.svg}
                         </span>
                         <span className="solar-label">{item.label}</span>

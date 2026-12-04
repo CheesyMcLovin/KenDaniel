@@ -10,7 +10,7 @@ interface SpatialCardProps {
 export function SpatialCard({ children, depth = 0, className }: SpatialCardProps) {
   return (
     <div
-      className={className}
+      className={`rounded-card ${className ?? ""}`}
       style={{
         transform: `translateZ(${depth}px)`,
         transformStyle: "preserve-3d",

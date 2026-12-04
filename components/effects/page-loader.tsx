@@ -26,15 +26,26 @@ export function PageLoader() {
     const panel = panelRef.current;
     if (!panel) return;
 
-    function onTransitionEnd(event: TransitionEvent) {
-      if (event.propertyName !== "transform") return;
+    let finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
       markReady();
       startScroll();
       setDone(true);
     }
 
+    function onTransitionEnd(event: TransitionEvent) {
+      if (event.propertyName === "transform") finish();
+    }
+
     panel.addEventListener("transitionend", onTransitionEnd);
-    return () => panel.removeEventListener("transitionend", onTransitionEnd);
+    // Browsers can skip the transition (background tab, power saving); never leave the page locked.
+    const fallback = window.setTimeout(finish, 1200);
+    return () => {
+      panel.removeEventListener("transitionend", onTransitionEnd);
+      window.clearTimeout(fallback);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- markReady/startScroll are stable context callbacks
   }, [exiting]);
 

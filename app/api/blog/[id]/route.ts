@@ -19,7 +19,7 @@ export async function PATCH(request: Request, { params }: Params): Promise<NextR
     }
 
     const { id } = await params;
-    const json = await request.json();
+    const json = await request.json().catch(() => null);
     const parsed = postUpdateSchema.safeParse(json);
 
     if (!parsed.success) {

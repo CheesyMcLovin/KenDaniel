@@ -16,17 +16,17 @@ export function AnimatedLink({ href, children, className, external }: AnimatedLi
   const magneticRef = useMagnetic<HTMLSpanElement>();
 
   const inner = (
-    <span className="inline-block text-white/65 transition-transform duration-300 ease-(--ease-spring-soft) group-hover:translate-x-1 group-hover:text-white">
+    <span className="inline-block text-white/95 transition-transform duration-300 ease-(--ease-spring-soft) group-hover:translate-x-1 group-hover:text-white">
       {children}
     </span>
   );
 
   const link = external ? (
-    <a href={href} target="_blank" rel="noreferrer" className={`group inline-flex ${className ?? ""}`}>
+    <a href={href} target="_blank" rel="noreferrer" className={`group inline-flex min-h-11 items-center md:min-h-8 ${className ?? ""}`}>
       {inner}
     </a>
   ) : (
-    <Link href={href} className={`group inline-flex ${className ?? ""}`}>
+    <Link href={href} className={`group inline-flex min-h-11 items-center md:min-h-8 ${className ?? ""}`}>
       {inner}
     </Link>
   );

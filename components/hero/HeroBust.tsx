@@ -89,8 +89,8 @@ export function HeroBust({ frames, start, reducedMotion }: HeroBustProps) {
           desktop) and may spill a little past the column's sides, where its image is empty. */}
       <div className="relative min-h-0 w-full flex-1 [container-type:size] [--bust-reach:0px] [--bust-width:100cqw] lg:[--bust-reach:116px] lg:[--bust-width:118cqw]">
         <div
-          className="absolute bottom-0 left-1/2 aspect-[12/13] -translate-x-1/2 lg:top-0 lg:bottom-auto"
-          style={{ height: "min(calc(100cqh + var(--bust-reach)), calc(var(--bust-width) * 13 / 12))" }}
+          className="absolute left-1/2 aspect-[12/13] -translate-x-1/2"
+          style={{ bottom: "calc(-1 * var(--bust-reach))", height: "min(calc(100cqh + var(--bust-reach)), calc(var(--bust-width) * 13 / 12))" }}
         >
           {frames.map((src, i) =>
             i === frames.length - 1 ? (
@@ -125,14 +125,14 @@ export function HeroBust({ frames, start, reducedMotion }: HeroBustProps) {
         <button
           type="button"
           onClick={() => setWaveSignal((n) => n + 1)}
-          className={`${styles.iconPill} cursor-pointer rounded-full px-3 py-1 text-[13px] text-[var(--text)]`}
+          className={`${styles.iconPill} min-h-10 cursor-pointer rounded-full px-3.5 text-[13px] text-[var(--text)]`}
         >
           say hi 👋
         </button>
         <button
           type="button"
           onClick={() => setPlayKey((k) => k + 1)}
-          className="cursor-pointer text-[13px] text-[var(--muted)] transition-colors duration-300 hover:text-[var(--rim)]"
+          className="min-h-8 cursor-pointer px-1 text-[13px] text-[var(--muted)] transition-colors duration-300 hover:text-[var(--rim)]"
         >
           ↻ resculpt
         </button>

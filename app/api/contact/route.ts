@@ -18,7 +18,7 @@ async function handlePost(request: Request): Promise<NextResponse> {
       throw new ApiError(429, "rate_limited", "Too many messages sent. Try again later.");
     }
 
-    const json = await request.json();
+    const json = await request.json().catch(() => null);
     const parsed = contactFormSchema.safeParse(json);
 
     if (!parsed.success) {

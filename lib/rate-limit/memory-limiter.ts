@@ -29,6 +29,10 @@ export class InMemoryRateLimiter implements RateLimiter {
 
   check(key: string): RateLimitResult {
     const now = Date.now();
+    // Forget expired callers so the map can't grow without limit.
+    if (this.buckets.size > 1000) {
+      for (const [k, b] of this.buckets) if (b.resetAt <= now) this.buckets.delete(k);
+    }
     const bucket = this.buckets.get(key);
 
     if (!bucket || bucket.resetAt <= now) {

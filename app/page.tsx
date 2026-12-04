@@ -12,7 +12,7 @@ export default async function HomePage() {
   const allProjects = await listProjects();
 
   return (
-    <>
+    <main>
       <LandingHero frames={bustFrames} projects={heroProjects} cvHref={null} />
       <ScrollExpand
         src="/about/portrait.jpg"
@@ -28,6 +28,6 @@ export default async function HomePage() {
       <ParallaxGallery />
       <PortfolioSection projects={allProjects} />
       <StatsSection projectsCount={allProjects.length} />
-    </>
+    </main>
   );
 }

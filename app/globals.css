@@ -64,9 +64,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.shell {
-  max-width: var(--container-shell);
-  margin-inline: auto;
+/* In a layer, so a page can narrow it with a max-w-* utility. */
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: var(--container-shell);
+    margin-inline: auto;
+  }
 }
 
 @keyframes page-in {
@@ -110,41 +114,15 @@ body {
   }
 }
 
-/* Adaptive rem grid: root font-size scales with viewport so the design
-   stays proportional. Base = 16px at 1920px; JS (adaptive-grid.tsx) takes
-   over only ABOVE 1920px. */
-@media (max-width: 1920px) {
-  html {
-    font-size: 0.833333vw;
-  }
-}
-@media (max-width: 1440px) {
-  html {
-    font-size: 1.111111vw;
-  }
-}
+/* The root font size stays at the browser's own (normally 16px), so text is the same readable size on
+   every screen up to 1920px and browser zoom works. adaptive-grid.tsx scales it up beyond that. */
 @media (max-width: 1024px) {
-  html {
-    font-size: 1.5625vw;
-  }
   :root {
-    /* The Footer's giant background name (whitespace-nowrap, sized off
-       this token) was fixed at 13rem on every viewport — badly
-       oversized and edge-to-edge on tablet/phone widths. */
     --text-watermark: 7rem;
   }
 }
 @media (max-width: 640px) {
   :root {
     --text-watermark: 4rem;
-  }
-  html {
-    /* Unclamped, this coefficient hits 16px only at 360px width and
-       balloons to ~28px by 640px — a phone at 428px was rendering
-       everything at ~19px, and a small tablet/foldable at 600px+ was
-       rendering nearly double size. Clamped to a tight band around the
-       16px baseline so real phone widths (320-640px) stay legible
-       instead of swinging between undersized and oversized. */
-    font-size: clamp(15px, 4.444444vw, 17px);
   }
 }

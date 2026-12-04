@@ -7,7 +7,7 @@ const BASE_WIDTH = 1920;
 const DAMPING_COEF = 0.6666;
 
 /**
- * Media queries in globals.css handle the rem scale at and below 1920px.
+ * The browser's own font size applies at and below 1920px.
  * Above that, this keeps the layout growing instead of capping out, using
  * the same damped interpolation as the original design's AdaptiveGrid.
  */
@@ -19,7 +19,7 @@ export function AdaptiveGrid() {
       const size = FONT_BASE - (FONT_BASE * (widthReduction * DAMPING_COEF)) / 100;
 
       if (size > FONT_BASE) {
-        document.documentElement.style.fontSize = `${size}px`;
+        document.documentElement.style.fontSize = `${(size / FONT_BASE) * 100}%`;
       } else {
         document.documentElement.style.removeProperty("font-size");
       }

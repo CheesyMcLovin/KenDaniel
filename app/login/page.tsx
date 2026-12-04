@@ -32,7 +32,9 @@ export default function LoginPage() {
         throw new Error("This account is not authorized as an admin.");
       }
 
-      const redirectTo = searchParams.get("redirect") || "/admin";
+      // Only ever continue to an admin page, never to another site named in the link.
+      const requested = searchParams.get("redirect") ?? "";
+      const redirectTo = /^\/admin(\/[\w/-]*)?$/.test(requested) ? requested : "/admin";
       router.push(redirectTo);
       router.refresh();
     } catch {
@@ -43,7 +45,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-sm flex-col justify-center gap-6 px-4 py-16">
+    <main className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col justify-center gap-6 px-4 py-16">
       <h1 className="text-2xl font-semibold">Admin login</h1>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -54,7 +56,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="border px-3 py-2"
+            className="rounded-control border border-line bg-surface/50 px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
             autoComplete="email"
           />
         </label>
@@ -66,7 +68,7 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="border px-3 py-2"
+            className="rounded-control border border-line bg-surface/50 px-4 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
             autoComplete="current-password"
           />
         </label>
@@ -77,7 +79,7 @@ export default function LoginPage() {
           </p>
         )}
 
-        <button type="submit" disabled={isSubmitting} className="border px-4 py-2">
+        <button type="submit" disabled={isSubmitting} className="min-h-12 cursor-pointer rounded-pill bg-ink px-4 font-medium text-white disabled:opacity-60">
           {isSubmitting ? "Signing in…" : "Sign in"}
         </button>
       </form>

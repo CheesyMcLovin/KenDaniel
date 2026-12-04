@@ -36,7 +36,7 @@ export function StatsSection({ projectsCount }: { projectsCount: number }) {
                         suffix={stat.suffix}
                         className="tabular-nums text-5xl font-semibold tracking-tight sm:text-6xl md:text-7xl"
                       />
-                      <p className="mt-3 text-sm text-white/55">{stat.label}</p>
+                      <p className="mt-3 text-sm text-white/95">{stat.label}</p>
                     </RevealFade>
                   </li>
                 ))}

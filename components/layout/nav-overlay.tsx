@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useScrollLock } from "@/components/effects/scroll-provider";
+import { useDialogFocus } from "@/lib/hooks/use-dialog-focus";
 import { useContactModal } from "@/components/contact/contact-modal-context";
 import { profile } from "@/lib/content/profile";
 import { StaggeredMenu, type StaggeredMenuItem } from "@/components/effects/staggered-menu";
@@ -28,6 +29,8 @@ interface NavOverlayProps {
 export function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
   const { stopScroll, startScroll } = useScrollLock();
   const { openContactModal } = useContactModal();
+  const rootRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(rootRef, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -51,7 +54,17 @@ export function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-115" style={{ pointerEvents: isOpen ? "auto" : "none" }} aria-hidden={!isOpen}>
+    <div
+      ref={rootRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      tabIndex={-1}
+      inert={!isOpen}
+      className="fixed inset-0 z-115 overflow-hidden outline-none"
+      // Hidden once the closing slide is over; otherwise the panel's shadow shows along the page's edge.
+      style={{ visibility: isOpen ? "visible" : "hidden", transition: isOpen ? "none" : "visibility 0s 350ms" }}
+    >
       <div
         className="absolute inset-0 bg-ink/30 backdrop-blur-sm transition-opacity duration-300"
         style={{ opacity: isOpen ? 1 : 0 }}

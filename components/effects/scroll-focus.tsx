@@ -5,7 +5,7 @@ import { rafTicker } from "@/lib/raf-ticker";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 
 /** Fraction of viewport height that stays fully sharp/at scale, centered vertically. */
-const FOCUS_BAND_RATIO = 0.4;
+const FOCUS_BAND_RATIO = 0.7;
 const MAX_BLUR_PX = 4;
 const MIN_SCALE = 0.97;
 
@@ -42,12 +42,11 @@ export function ScrollFocus({ children, className }: ScrollFocusProps) {
 
       const rect = node.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
-      const elementCenter = rect.top + rect.height / 2;
-      const viewportCenter = viewportHeight / 2;
-      const focusBandHalf = (viewportHeight * FOCUS_BAND_RATIO) / 2;
+      const bandTop = (viewportHeight * (1 - FOCUS_BAND_RATIO)) / 2;
+      const bandBottom = viewportHeight - bandTop;
 
-      const distance = Math.abs(elementCenter - viewportCenter);
-      const beyond = Math.max(0, distance - focusBandHalf);
+      // Sharp while any part of it is in the band, so text taller than the screen can be read.
+      const beyond = Math.max(0, rect.top - bandBottom, bandTop - rect.bottom);
       const maxDistance = viewportHeight / 2;
       const progress = Math.min(1, beyond / maxDistance);
 

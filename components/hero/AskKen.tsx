@@ -57,12 +57,12 @@ export function AskKen({ start, reducedMotion }: { start: boolean; reducedMotion
             exit={reducedMotion ? undefined : { opacity: 0, y: 8 }}
             transition={{ duration: 0.3, ease: EASE }}
           >
-            <p className="mb-1.5 text-[12px] text-[var(--muted)]">{answer.q}</p>
+            <p className="mb-1.5 pr-8 text-[12px] text-[var(--muted)]">{answer.q}</p>
             <p className="text-[var(--text)]">{answer.a}</p>
             <button
               type="button"
               onClick={() => setAnswer(null)}
-              className="absolute top-2.5 right-3 cursor-pointer text-[var(--muted)] hover:text-[var(--text)]"
+              className="absolute top-0 right-0 grid size-11 cursor-pointer place-items-center text-lg text-[var(--muted)] hover:text-[var(--text)]"
               aria-label="Close answer"
             >
               ×
@@ -80,7 +80,7 @@ export function AskKen({ start, reducedMotion }: { start: boolean; reducedMotion
               setValue(chip);
               ask(chip);
             }}
-            className={`${styles.iconPill} cursor-pointer rounded-full px-3.5 py-2 text-[13px] font-medium text-[var(--text)]`}
+            className={`${styles.iconPill} cursor-pointer rounded-full min-h-10 px-3.5 text-[13px] font-medium text-[var(--text)]`}
           >
             {chip}
           </button>
@@ -97,7 +97,7 @@ export function AskKen({ start, reducedMotion }: { start: boolean; reducedMotion
           onChange={(e) => setValue(e.target.value)}
           placeholder="Ask me anything"
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--text)] outline-none placeholder:text-[var(--muted)]"
+          className="min-w-0 flex-1 self-stretch bg-transparent text-base text-[var(--text)] outline-none placeholder:text-[var(--muted)]"
         />
         <button type="submit" className={`${styles.pillSolid} h-10 shrink-0 cursor-pointer rounded-full px-5 text-[14px] font-medium`}>
           Ask

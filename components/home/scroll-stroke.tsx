@@ -21,7 +21,7 @@ export function ScrollStroke() {
   return (
     <section
       ref={ref}
-      className="relative mx-auto flex h-[240dvh] w-screen flex-col items-center overflow-hidden bg-background px-4 text-foreground"
+      className="relative mx-auto flex h-[150dvh] sm:h-[240dvh] w-screen flex-col items-center overflow-hidden bg-background px-4 text-foreground"
     >
       <LinePath
         className="pointer-events-none absolute inset-0 z-0 h-full w-full"

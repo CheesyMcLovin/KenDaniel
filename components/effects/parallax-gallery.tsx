@@ -60,7 +60,15 @@ export function ParallaxGallery() {
 
   return (
     <section aria-label="Photo gallery" className="w-full overflow-hidden bg-background text-black">
-      <div ref={gallery} className="relative box-border flex h-[175dvh] gap-[2vw] overflow-hidden p-[2vw]">
+      {/* Phones: two plain columns at each photo's own shape; four moving columns would be slivers. */}
+      <div className="columns-2 gap-3 px-4 pb-12 sm:hidden">
+        {images.map((src) => (
+          // eslint-disable-next-line @next/next/no-img-element -- natural-height columns
+          <img key={src} src={src} alt="" loading="lazy" className="mb-3 w-full break-inside-avoid rounded-card-sm" />
+        ))}
+      </div>
+
+      <div ref={gallery} className="relative box-border hidden sm:flex h-[175dvh] gap-[2vw] overflow-hidden p-[2vw]">
         <Column images={[images[0], images[1], images[2]]} y={reducedMotion ? undefined : y} top="-45%" />
         <Column images={[images[3], images[4], images[5]]} y={reducedMotion ? undefined : y2} top="-95%" />
         <Column images={[images[6], images[7], images[8]]} y={reducedMotion ? undefined : y3} top="-45%" />
@@ -79,13 +87,13 @@ interface ColumnProps {
 function Column({ images: columnImages, y, top }: ColumnProps) {
   return (
     <motion.div
-      className="relative flex h-full w-1/4 min-w-0 flex-col gap-[2vw] sm:min-w-55"
+      className="relative flex h-full w-1/4 min-w-0 flex-col gap-[2vw]"
       style={{ y, top }}
     >
       {columnImages.map((src, i) => (
         <div key={src + i} className="relative h-full w-full overflow-hidden rounded-card-sm">
           {/* eslint-disable-next-line @next/next/no-img-element -- scroll-parallax reads this element's layout directly, next/image's wrapper interferes with the column's height math */}
-          <img src={src} alt="" className="pointer-events-none h-full w-full object-cover" />
+          <img src={src} alt="" loading="lazy" className="pointer-events-none h-full w-full object-cover" />
         </div>
       ))}
     </motion.div>

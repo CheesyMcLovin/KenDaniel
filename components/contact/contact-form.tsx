@@ -5,7 +5,7 @@ import { useContactSubmit } from "@/lib/hooks/use-contact-submit";
 import { PillButton } from "@/components/ui/pill-button";
 
 const inputClass =
-  "w-full rounded-control border border-line bg-surface/50 px-4 py-3 text-sm outline-none transition-colors focus:border-black/30 focus:bg-white";
+  "w-full rounded-control border border-line bg-surface/50 px-4 py-3 text-base outline-none transition-colors focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/25 sm:text-sm";
 
 export function ContactForm() {
   const { status, errorMessage, submit } = useContactSubmit();
@@ -37,23 +37,23 @@ export function ContactForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium tracking-wide text-black/50 uppercase">Name</span>
-        <input name="name" type="text" required className={inputClass} />
+        <span className="text-xs font-medium tracking-wide text-black/60 uppercase">Name</span>
+        <input name="name" type="text" required maxLength={120} autoComplete="name" className={inputClass} />
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium tracking-wide text-black/50 uppercase">Email</span>
-        <input name="email" type="email" required className={inputClass} />
+        <span className="text-xs font-medium tracking-wide text-black/60 uppercase">Email</span>
+        <input name="email" type="email" required autoComplete="email" className={inputClass} />
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium tracking-wide text-black/50 uppercase">Subject</span>
-        <input name="subject" type="text" required className={inputClass} />
+        <span className="text-xs font-medium tracking-wide text-black/60 uppercase">Subject</span>
+        <input name="subject" type="text" required maxLength={200} className={inputClass} />
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium tracking-wide text-black/50 uppercase">Message</span>
-        <textarea name="message" required rows={6} className={`${inputClass} resize-none`} />
+        <span className="text-xs font-medium tracking-wide text-black/60 uppercase">Message</span>
+        <textarea name="message" required minLength={10} maxLength={5000} rows={6} className={`${inputClass} resize-none`} />
       </label>
 
       {/* Honeypot: hidden from real users, bots that fill every field will trip it */}

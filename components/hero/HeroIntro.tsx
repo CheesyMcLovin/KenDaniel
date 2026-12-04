@@ -70,7 +70,7 @@ export function HeroIntro({ start, reducedMotion, cvHref, onLetsTalk }: HeroIntr
       transition: reducedMotion ? { duration: 0 } : { duration: 0.7, ease: EASE, delay: i * 0.08 },
     });
 
-  const iconPill = "inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium";
+  const iconPill = "inline-flex h-11 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium";
 
   return (
     <div className="flex flex-col">
@@ -99,14 +99,10 @@ export function HeroIntro({ start, reducedMotion, cvHref, onLetsTalk }: HeroIntr
       </motion.div>
 
       <motion.div {...rise(4)} className="mt-4 flex flex-wrap gap-2">
-        {cvHref ? (
+        {cvHref && (
           <a href={cvHref} download className={`${styles.iconPill} ${iconPill}`}>
             <FileText className="size-4" aria-hidden /> CV
           </a>
-        ) : (
-          <span className={`${styles.iconPill} ${iconPill} cursor-not-allowed opacity-50`} title="CV coming soon" aria-disabled>
-            <FileText className="size-4" aria-hidden /> CV
-          </span>
         )}
         <a href={heroContent.socials.linkedin} target="_blank" rel="noreferrer" className={`${styles.iconPill} ${iconPill}`}>
           <FaLinkedin className="size-4" aria-hidden /> LinkedIn

@@ -46,7 +46,6 @@ export function StaggeredMenu({
   const preLayerElsRef = useRef<HTMLDivElement[]>([]);
   const openTlRef = useRef<gsap.core.Timeline | null>(null);
   const closeTweenRef = useRef<gsap.core.Tween | null>(null);
-  const busyRef = useRef(false);
   const mountedRef = useRef(false);
 
   useLayoutEffect(() => {
@@ -135,17 +134,7 @@ export function StaggeredMenu({
   }, [position]);
 
   const playOpen = useCallback(() => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    const tl = buildOpenTimeline();
-    if (tl) {
-      tl.eventCallback("onComplete", () => {
-        busyRef.current = false;
-      });
-      tl.play(0);
-    } else {
-      busyRef.current = false;
-    }
+    buildOpenTimeline()?.play(0);
   }, [buildOpenTimeline]);
 
   const playClose = useCallback(() => {
@@ -172,7 +161,6 @@ export function StaggeredMenu({
         const socialLinks = Array.from(panel.querySelectorAll<HTMLElement>(".sm-socials-link"));
         if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
         if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
-        busyRef.current = false;
       },
     });
   }, [position]);
@@ -201,7 +189,6 @@ export function StaggeredMenu({
         id="staggered-menu-panel"
         className="staggered-menu-panel"
         data-position={position}
-        aria-hidden={!open}
         style={accentColor ? ({ "--sm-accent": accentColor } as React.CSSProperties) : undefined}
       >
         <button type="button" onClick={onClose} className="sm-close" aria-label="Close menu">
@@ -243,7 +230,11 @@ export function StaggeredMenu({
               <ul className="sm-socials-list" role="list">
                 {socialItems.map((s) => (
                   <li key={s.label} className="sm-socials-item">
-                    <a href={s.link} target="_blank" rel="noopener noreferrer" className="sm-socials-link">
+                    <a
+                      href={s.link}
+                      {...(s.link.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                      className="sm-socials-link"
+                    >
                       {s.label}
                     </a>
                   </li>

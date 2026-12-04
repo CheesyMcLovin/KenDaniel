@@ -62,10 +62,10 @@ export default async function ProjectDetailPage({ params }: Props) {
                 className="w-full rounded-card object-cover"
               />
             ) : (
-              <div className="relative flex aspect-4/5 flex-col justify-between overflow-hidden rounded-card bg-ink p-8 text-white">
-                <span className="text-xs tracking-wide text-white/45 uppercase">{category}</span>
-                <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
-                  <LogoMark className="size-24 text-white/90" />
+              <div className="relative flex aspect-4/5 flex-col sm:aspect-2/1 lg:aspect-4/5 justify-between overflow-hidden rounded-card bg-ink p-8 text-white">
+                <span className="text-xs tracking-wide text-white/95 uppercase">{category}</span>
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[18%] grid place-items-center sm:inset-0 lg:top-0">
+                  <LogoMark className="size-20 sm:size-24 text-white/90" />
                 </div>
                 <div className="relative flex flex-wrap gap-2">
                   {project.techStack.slice(0, 4).map((tech) => (
@@ -80,7 +80,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         </div>
 
         <div className="flex max-w-3xl flex-col gap-6">
-          <RevealLines lines={[project.title]} className="text-3xl font-semibold tracking-tight sm:text-4xl" />
+          <RevealLines level={1} lines={[project.title]} className="text-3xl font-semibold tracking-tight sm:text-4xl" />
 
           <RevealFade delay={80} translateY={12}>
             <p className="text-lg text-black/70">{project.summary}</p>
@@ -89,7 +89,9 @@ export default async function ProjectDetailPage({ params }: Props) {
           <RevealFade delay={140} translateY={12}>
             <ul className="flex flex-wrap gap-2">
               {project.techStack.map((tech) => (
-                <TagChip key={tech}>{tech}</TagChip>
+                <li key={tech}>
+                  <TagChip>{tech}</TagChip>
+                </li>
               ))}
             </ul>
           </RevealFade>

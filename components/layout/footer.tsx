@@ -34,7 +34,7 @@ export function Footer() {
         transition: "opacity 700ms var(--ease-spring), transform 700ms var(--ease-spring)",
       }}
     >
-      <div className="shell relative z-10 px-5 pt-20 pb-10 sm:px-8 lg:pt-24">
+      <div className="shell relative z-10 px-5 pt-20 pb-28 sm:px-8 lg:pt-24">
         <div className="flex flex-col gap-8 border-b border-white/10 pb-16 lg:flex-row lg:items-end lg:justify-between">
           <DecryptText
             lines={["Have a project in mind? Let's get to work."]}
@@ -51,14 +51,14 @@ export function Footer() {
               <LogoMark className="size-5" />
               ASE Daniel
             </span>
-            <p className="max-w-80 text-sm text-white/55">
+            <p className="max-w-80 text-sm text-white/95">
               {profile.name} — {profile.title}, building projects at the intersection of software and hardware.
             </p>
           </div>
 
           <div className="flex flex-col gap-3">
-            <span className="text-xs tracking-wide text-white/40 uppercase">Site</span>
-            <ul className="flex flex-col gap-2 text-sm">
+            <span className="text-xs tracking-wide text-white/95 uppercase">Site</span>
+            <ul className="flex flex-col text-sm">
               {companyLinks.map((link) => (
                 <li key={link.href}>
                   <AnimatedLink href={link.href}>{link.label}</AnimatedLink>
@@ -68,9 +68,9 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={openContactModal}
-                  className="group inline-flex text-left"
+                  className="group inline-flex min-h-11 cursor-pointer items-center text-left md:min-h-8"
                 >
-                  <span className="inline-block text-white/65 transition-transform duration-300 ease-(--ease-spring-soft) group-hover:translate-x-1 group-hover:text-white">
+                  <span className="inline-block text-white/95 transition-transform duration-300 ease-(--ease-spring-soft) group-hover:translate-x-1 group-hover:text-white">
                     Contact
                   </span>
                 </button>
@@ -79,8 +79,8 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <span className="text-xs tracking-wide text-white/40 uppercase">Social</span>
-            <ul className="flex flex-col gap-2 text-sm">
+            <span className="text-xs tracking-wide text-white/95 uppercase">Social</span>
+            <ul className="flex flex-col text-sm">
               <li>
                 <AnimatedLink href={profile.links.github} external>
                   GitHub
@@ -98,7 +98,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/45 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/95 sm:flex-row">
           <span>
             © {new Date().getFullYear()} {profile.name}. All rights reserved.
           </span>
