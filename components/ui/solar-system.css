@@ -178,6 +178,11 @@
   }
 }
 
+/* The orbit lines. Thicker than they look: the 65° tilt flattens them to under half at front and back. */
+.solar-ring {
+  border: 3px solid rgb(161 0 255 / 0.42);
+}
+
 /* A soft round glow; a blur filter renders square inside the 3D-transformed core. */
 .solar-glow {
   background: radial-gradient(circle, rgb(161 0 255 / 0.28) 0%, rgb(161 0 255 / 0) 70%);

@@ -119,7 +119,7 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
             {orbits.map((orbit) => (
               <React.Fragment key={orbit.id}>
                 <div
-                  className="pointer-events-none absolute rounded-full border border-dashed border-black/15"
+                  className="solar-ring pointer-events-none absolute rounded-full"
                   style={{ width: `calc(2 * ${orbit.radiusClass})`, height: `calc(2 * ${orbit.radiusClass})` }}
                 />
 
