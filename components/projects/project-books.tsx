@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { BookCfg } from "@/components/projects/books-showcase";
 import type { Project } from "@/types/project";
@@ -181,60 +181,89 @@ function paintFirstPage(project: Project) {
 }
 
 export function ProjectBooks({ projects }: { projects: Project[] }) {
-  const books: BookCfg[] = projects.map((project, index) => {
-    const cover = COVERS[index % COVERS.length];
-    return {
-      id: project.id,
-      title: splitTitle(project.title).name,
-      author: profile.name,
-      year: project.createdAt.slice(0, 4),
-      desc: project.summary,
-      tags: project.techStack,
-      chapters: project.techStack,
-      front: paintFront(project, index),
-      inside: paintInside(project, index),
-      firstPage: paintFirstPage(project),
-      spineBg: cover.bg,
-      spineInk: "#ffffff",
-      spineFont: "700 42px sans-serif",
-      backBg: cover.bg,
-      backInk: "255,255,255",
-      edge: "#efe9f7",
-      links: [
-        { label: "View project", href: `/projects/${project.slug}` },
-        ...(project.liveUrl ? [{ label: "Live site", href: project.liveUrl, external: true }] : []),
-        ...(project.repoUrl ? [{ label: "Source", href: project.repoUrl, external: true }] : []),
-      ],
-    };
-  });
+  // Kept stable: a new list makes the showcase rebuild its whole 3D scene.
+  const books = useMemo<BookCfg[]>(
+    () =>
+      projects.map((project, index) => {
+        const cover = COVERS[index % COVERS.length];
+        return {
+          id: project.id,
+          title: splitTitle(project.title).name,
+          author: profile.name,
+          year: project.createdAt.slice(0, 4),
+          desc: project.summary,
+          tags: project.techStack,
+          chapters: project.techStack,
+          front: paintFront(project, index),
+          inside: paintInside(project, index),
+          firstPage: paintFirstPage(project),
+          spineBg: cover.bg,
+          spineInk: "#ffffff",
+          spineFont: "700 42px sans-serif",
+          backBg: cover.bg,
+          backInk: "255,255,255",
+          edge: "#efe9f7",
+          links: [
+            { label: "View project", href: `/projects/${project.slug}` },
+            ...(project.liveUrl ? [{ label: "Live site", href: project.liveUrl, external: true }] : []),
+            ...(project.repoUrl ? [{ label: "Source", href: project.repoUrl, external: true }] : []),
+          ],
+        };
+      }),
+    [projects],
+  );
 
   const frameRef = useRef<HTMLDivElement>(null);
+  // Three.js and the scene are only set up when the visitor is getting close.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        // In a quiet moment rather than mid-scroll (Safari has no requestIdleCallback).
+        if (window.requestIdleCallback) window.requestIdleCallback(() => setNear(true), { timeout: 600 });
+        else setTimeout(() => setNear(true), 100);
+      },
+      { rootMargin: "1400px" },
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
   const { scrollToElement } = useScrollLock();
 
   // Bring the whole showcase into view when a book opens, so its close button isn't under the sticky header.
   function revealOpenBook(book: BookCfg | null) {
-    if (book && frameRef.current) scrollToElement(frameRef.current, 96);
+    if (book && frameRef.current) scrollToElement(frameRef.current, 24);
   }
 
   return (
-    <div ref={frameRef} className="h-[clamp(640px,calc(100svh-8rem),980px)] w-full overflow-hidden rounded-card">
-      <BooksShowcase
-        books={books}
-        heroTitle="Work"
-        showNav={false}
-        onBookSelect={revealOpenBook}
-        className="h-full"
-        themeColors={{
-          navy: "#14101f",
-          pink: "#c77dff",
-          cream: "#fdfbff",
-          lav: "#e4d4fb",
-          peri: "#b794f6",
-          bg: "#f7f5fb",
-          foregroundLight: "#1b1033",
-          foregroundDark: "#1b1033",
-        }}
-      />
+    <div
+      ref={frameRef}
+      className="h-[clamp(640px,calc(100svh-8rem),980px)] w-full overflow-hidden rounded-card bg-surface"
+    >
+      {near && (
+        <BooksShowcase
+          books={books}
+          heroTitle="Work"
+          showNav={false}
+          onBookSelect={revealOpenBook}
+          className="h-full"
+          themeColors={{
+            navy: "#14101f",
+            pink: "#c77dff",
+            cream: "#fdfbff",
+            lav: "#e4d4fb",
+            peri: "#b794f6",
+            bg: "#f7f5fb",
+            foregroundLight: "#1b1033",
+            foregroundDark: "#1b1033",
+          }}
+        />
+      )}
     </div>
   );
 }

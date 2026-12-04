@@ -192,3 +192,13 @@
     animation-play-state: paused;
   }
 }
+
+/* Touch screens: no hover beams or dust, which are dozens of extra moving layers. */
+@media (hover: none) {
+  .solar-beam,
+  .solar-dust,
+  .solar-spin-cw,
+  .solar-spin-ccw {
+    display: none;
+  }
+}

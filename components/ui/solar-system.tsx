@@ -103,7 +103,7 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
             {DUST.map((dust, idx) => (
               <div
                 key={idx}
-                className="solar-orbit pointer-events-none absolute top-1/2 left-1/2 size-1 rounded-full opacity-50"
+                className="solar-dust solar-orbit pointer-events-none absolute top-1/2 left-1/2 size-1 rounded-full opacity-50"
                 style={{
                   background: dust.color,
                   boxShadow: `0 0 6px ${dust.color}`,
@@ -141,7 +141,7 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
                       }}
                     >
                       <div
-                        className="pointer-events-none absolute top-1/2 right-0 z-0 h-[1.5px] origin-right -translate-y-1/2 transition-opacity duration-300"
+                        className="solar-beam pointer-events-none absolute top-1/2 right-0 z-0 h-[1.5px] origin-right -translate-y-1/2 transition-opacity duration-300"
                         style={{
                           width: orbit.radiusClass,
                           opacity: isHovered ? 1 : 0,

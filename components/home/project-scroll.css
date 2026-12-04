@@ -7,6 +7,21 @@
   display: none;
 }
 
-.project-scroll-viewport {
-  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+/* Edge fades as plain overlays: a mask would redraw the whole moving shelf every frame. */
+.project-scroll-viewport::before,
+.project-scroll-viewport::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 5%;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--background), transparent);
+}
+
+.project-scroll-viewport::after {
+  right: 0;
+  left: auto;
+  background: linear-gradient(to left, var(--background), transparent);
 }

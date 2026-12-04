@@ -14,7 +14,6 @@ import { ContactModal } from "@/components/contact/contact-modal";
 import { PageTransition } from "@/components/effects/page-transition";
 import { MagneticCursorProvider } from "@/components/effects/magnetic-cursor-provider";
 import { UiSoundProvider } from "@/components/effects/ui-sound-provider";
-import { SvgFilters } from "@/components/effects/svg-filters";
 import { SoundToggle } from "@/components/ui/sound-toggle";
 import { SiteDock } from "@/components/layout/site-dock";
 
@@ -73,7 +72,6 @@ export default function RootLayout({
             <ContactModalProvider>
               <UiSoundProvider>
                 <MagneticCursorProvider>
-                  <SvgFilters />
                   <AdaptiveGrid />
                   <PageLoader />
                   <div className="flex min-h-screen flex-col">

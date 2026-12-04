@@ -2,11 +2,9 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { rafTicker } from "@/lib/raf-ticker";
-import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 
 const MAGNETIC_RADIUS = 70;
 const MAX_PULL_PX = 14;
-const CURSOR_LERP = 0.2;
 const PULL_LERP = 0.15;
 
 interface Target {
@@ -22,20 +20,14 @@ interface MagneticContextValue {
 const MagneticContext = createContext<MagneticContextValue | null>(null);
 
 /**
- * Global registry + custom cursor. Interactive elements register themselves
- * via `useMagnetic()`; this drives both their pull-toward-cursor transform
- * and the cursor's own gooey blob visual from one shared ticker subscription
- * instead of per-element listeners. Fully disabled on touch (native cursor
- * stays, no registry work happens).
+ * Global registry for the "magnetic" buttons and links: they register via
+ * `useMagnetic()` and are pulled slightly toward the mouse from one shared
+ * ticker subscription instead of per-element listeners. Off on touch.
  */
 export function MagneticCursorProvider({ children }: { children: ReactNode }) {
   const [isTouch, setIsTouch] = useState(true);
   const targetsRef = useRef(new Map<string, Target>());
   const mouseRef = useRef({ x: -9999, y: -9999 });
-  const cursorPosRef = useRef({ x: -9999, y: -9999 });
-  const dotRef = useRef<HTMLDivElement>(null);
-  const blobRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     setIsTouch(window.matchMedia("(pointer: coarse)").matches);
@@ -44,23 +36,19 @@ export function MagneticCursorProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isTouch) return;
 
+    let unsubscribe: (() => void) | null = null;
     function onPointerMove(event: PointerEvent) {
       mouseRef.current = { x: event.clientX, y: event.clientY };
+      unsubscribe ??= rafTicker.subscribe(tick);
     }
-    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
 
-    const unsubscribe = rafTicker.subscribe(() => {
+    /** Runs from a mouse move until every pulled element has settled. */
+    function tick() {
       const mouse = mouseRef.current;
-
-      cursorPosRef.current.x += (mouse.x - cursorPosRef.current.x) * CURSOR_LERP;
-      cursorPosRef.current.y += (mouse.y - cursorPosRef.current.y) * CURSOR_LERP;
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate(${cursorPosRef.current.x}px, ${cursorPosRef.current.y}px) translate(-50%, -50%)`;
-      }
 
       let nearestId: string | null = null;
       let nearestDist = Infinity;
-      let nearestCenter = { x: 0, y: 0 };
 
       for (const [id, target] of targetsRef.current) {
         const rect = target.element.getBoundingClientRect();
@@ -71,9 +59,10 @@ export function MagneticCursorProvider({ children }: { children: ReactNode }) {
         if (dist < MAGNETIC_RADIUS && dist < nearestDist) {
           nearestDist = dist;
           nearestId = id;
-          nearestCenter = { x: cx, y: cy };
         }
       }
+
+      let moving = false;
 
       for (const [id, target] of targetsRef.current) {
         let targetPullX = 0;
@@ -95,6 +84,7 @@ export function MagneticCursorProvider({ children }: { children: ReactNode }) {
 
         target.pull.x += (targetPullX - target.pull.x) * PULL_LERP;
         target.pull.y += (targetPullY - target.pull.y) * PULL_LERP;
+        if (Math.hypot(targetPullX - target.pull.x, targetPullY - target.pull.y) > 0.05) moving = true;
 
         target.element.style.transform =
           Math.abs(target.pull.x) < 0.05 && Math.abs(target.pull.y) < 0.05
@@ -102,18 +92,16 @@ export function MagneticCursorProvider({ children }: { children: ReactNode }) {
             : `translate(${target.pull.x}px, ${target.pull.y}px)`;
       }
 
-      if (blobRef.current) {
-        blobRef.current.style.opacity = nearestId ? "1" : "0";
-        if (nearestId) {
-          blobRef.current.style.transform = `translate(${nearestCenter.x}px, ${nearestCenter.y}px) translate(-50%, -50%)`;
-        }
+      if (!moving) {
+        unsubscribe?.();
+        unsubscribe = null;
       }
-    });
+    }
 
     const targets = targetsRef.current;
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
-      unsubscribe();
+      unsubscribe?.();
       for (const target of targets.values()) target.element.style.transform = "";
     };
   }, [isTouch]);
@@ -131,12 +119,6 @@ export function MagneticCursorProvider({ children }: { children: ReactNode }) {
   return (
     <MagneticContext.Provider value={{ registerTarget, unregisterTarget }}>
       {children}
-      {!isTouch && !reducedMotion && (
-        <div aria-hidden className="pointer-events-none fixed inset-0 z-100" style={{ filter: "url(#goo)" }}>
-          <div ref={blobRef} className="absolute top-0 left-0 size-4 rounded-pill bg-ink opacity-0" />
-          <div ref={dotRef} className="absolute top-0 left-0 size-3 rounded-pill bg-ink" />
-        </div>
-      )}
     </MagneticContext.Provider>
   );
 }

@@ -10,51 +10,77 @@ interface RevealTextLinesProps {
   lineStagger?: number;
 }
 
-/** Slides wrapped text up line by line, using wherever the browser actually broke the lines. */
+const DURATION_MS = 800;
+
+/**
+ * Slides wrapped text up line by line, using wherever the browser actually broke the lines. Each line
+ * is one animation (not one per word), and the text goes back to being plain text once it has played.
+ */
 export function RevealTextLines({ segments, delay = 0, lineStagger = 110 }: RevealTextLinesProps) {
   const { ref, visible } = useRevealVisible<HTMLSpanElement>();
   const reducedMotion = usePrefersReducedMotion();
-  // Line number of each word, measured once the text scrolls into view.
-  const [lineOf, setLineOf] = useState<number[] | null>(null);
+  // Index of the first word of each line, measured once the text scrolls into view.
+  const [lineStarts, setLineStarts] = useState<number[] | null>(null);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     if (!visible || !ref.current) return;
-    const tops: number[] = [];
-    const words = ref.current.querySelectorAll<HTMLElement>("[data-word]");
-    setLineOf(
-      Array.from(words, (word) => {
-        if (!tops.includes(word.offsetTop)) tops.push(word.offsetTop);
-        return tops.indexOf(word.offsetTop);
-      }),
-    );
-  }, [visible, ref]);
+    const starts: number[] = [];
+    let top = -Infinity;
+    ref.current.querySelectorAll<HTMLElement>("[data-word]").forEach((word, i) => {
+      if (word.offsetTop > top + 2) starts.push(i);
+      top = Math.max(top, word.offsetTop);
+    });
+    setLineStarts(starts);
+    const timer = window.setTimeout(() => setDone(true), delay + starts.length * lineStagger + DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [visible, ref, delay, lineStagger]);
 
   const words = segments.flatMap(({ text, className }) => text.split(" ").map((word) => ({ word, className })));
-  const shown = reducedMotion || lineOf !== null;
+
+  if (done || reducedMotion) {
+    return (
+      <span ref={ref} className="block">
+        {segments.map(({ text, className }, i) => (
+          <Fragment key={i}>
+            {i > 0 && " "}
+            <span className={className}>{text}</span>
+          </Fragment>
+        ))}
+      </span>
+    );
+  }
+
+  if (lineStarts) {
+    return (
+      <span ref={ref} className="block">
+        {lineStarts.map((start, line) => (
+          <span key={start} className="-mb-[0.15em] block overflow-hidden pb-[0.15em] whitespace-nowrap">
+            <span
+              className="reveal-line block"
+              style={{ animationDuration: `${DURATION_MS}ms`, animationDelay: `${delay + line * lineStagger}ms` }}
+            >
+              {words.slice(start, lineStarts[line + 1]).map(({ word, className }, i) => (
+                <Fragment key={i}>
+                  <span className={className}>{word}</span>{" "}
+                </Fragment>
+              ))}
+            </span>
+          </span>
+        ))}
+      </span>
+    );
+  }
 
   return (
-    <span ref={ref} className="block">
-      {words.map(({ word, className }, index) => {
-        const wait = delay + (lineOf?.[index] ?? 0) * lineStagger;
-        return (
-          <Fragment key={index}>
-            <span data-word className="-mb-[0.15em] inline-block overflow-hidden pb-[0.15em] align-top">
-              <span
-                className={`inline-block ${className ?? ""}`}
-                style={{
-                  transform: shown ? "translateY(0)" : "translateY(110%)",
-                  opacity: shown ? 1 : 0,
-                  transition: reducedMotion
-                    ? undefined
-                    : `transform 800ms var(--ease-out-cubic) ${wait}ms, opacity 800ms var(--ease-out-cubic) ${wait}ms`,
-                }}
-              >
-                {word}
-              </span>
-            </span>{" "}
-          </Fragment>
-        );
-      })}
+    <span ref={ref} className="block opacity-0">
+      {words.map(({ word, className }, i) => (
+        <Fragment key={i}>
+          <span data-word className={className}>
+            {word}
+          </span>{" "}
+        </Fragment>
+      ))}
     </span>
   );
 }

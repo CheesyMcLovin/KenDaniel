@@ -51,7 +51,8 @@ function PinnedShelf({ projects }: { projects: Project[] }) {
     function measure() {
       const track = trackRef.current;
       if (!track) return;
-      setLoopWidth(track.scrollWidth / 2);
+      // One copy plus the gap after it, so the second copy lands exactly where the first began.
+      setLoopWidth((track.scrollWidth + 24) / 2);
     }
     measure();
     window.addEventListener("resize", measure);
@@ -59,9 +60,9 @@ function PinnedShelf({ projects }: { projects: Project[] }) {
   }, []);
 
   return (
-    <div ref={sectionRef} className="relative" style={{ height: `${(projects.length + 1) * 55}dvh` }}>
-      <div className="project-scroll-viewport sticky top-0 flex h-[85dvh] items-center overflow-hidden sm:h-[80dvh]">
-        <motion.div ref={trackRef} className="flex w-max gap-6 px-[6vw]" style={{ x }}>
+    <div ref={sectionRef} className="relative" style={{ height: `${(projects.length + 1) * 45}dvh` }}>
+      <div className="project-scroll-viewport sticky top-[82px] flex h-[calc(100dvh-82px)] items-center overflow-hidden">
+        <motion.div ref={trackRef} className="flex w-max gap-6 will-change-transform" style={{ x }}>
           {[0, 1].map((copy) =>
             projects.map((project) => (
               <ProjectScrollCard key={`${project.id}-${copy}`} project={project} className={CARD_CLASS} duplicate={copy === 1} />
@@ -99,7 +100,7 @@ function ProjectScrollCard({ project, className, duplicate }: { project: Project
       <div className="relative flex flex-col gap-2">
         <DecryptText
           lines={[project.title.split("–")[0].trim()]}
-          level={3}
+          level={2}
           className="text-2xl font-medium tracking-tight sm:text-3xl"
         />
         <p className="max-w-md text-sm text-white/95">{project.summary}</p>

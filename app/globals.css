@@ -104,12 +104,36 @@ body {
   }
 }
 
+/* One line of components/effects/reveal-text-lines.tsx */
+@keyframes reveal-line {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+.reveal-line {
+  animation: reveal-line var(--ease-out-cubic) backwards;
+}
+
 .animate-float {
   animation: float 4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float {
+  /* One line of components/effects/reveal-text-lines.tsx */
+@keyframes reveal-line {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+.reveal-line {
+  animation: reveal-line var(--ease-out-cubic) backwards;
+}
+
+.animate-float {
     animation: none;
   }
 }

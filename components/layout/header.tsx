@@ -32,7 +32,7 @@ export function Header() {
         // Only Home has a full-bleed hero to float over; everywhere else the
         // header needs to sit in normal flow, or it overlaps the page's own
         // heading instead of pushing it down.
-        className={isHome ? "absolute inset-x-0 top-0 z-50" : "sticky top-0 z-50 border-b border-line/60 bg-background/80 backdrop-blur-sm"}
+        className={isHome ? "absolute inset-x-0 top-0 z-50" : "sticky top-0 z-50 border-b border-line/60 bg-background/95"}
         style={{
           opacity: ready ? 1 : 0,
           transform: ready ? "translateY(0)" : "translateY(-14px)",

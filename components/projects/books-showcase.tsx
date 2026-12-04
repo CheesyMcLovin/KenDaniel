@@ -230,7 +230,10 @@ export function BooksShowcase({
     // every place that would use innerWidth/innerHeight reads from `dims`.
     const dims = { w: 0, h: 0 };
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPowerDevice ? 1.25 : 1.75));
+    const pixelRatio = () => Math.min(window.devicePixelRatio, lowPowerDevice ? 1.5 : 1.75);
+    renderer.setPixelRatio(pixelRatio());
+    // Reading shader logs makes the page wait for the GPU.
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.92;
@@ -276,7 +279,7 @@ export function BooksShowcase({
     const key = new THREE.DirectionalLight(0xffffff, 0.82);
     key.position.set(3.5, 5, 6);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.left = -4;
     key.shadow.camera.right = 4;
     key.shadow.camera.top = 4;
@@ -304,9 +307,42 @@ export function BooksShowcase({
       return t;
     }
 
+    // Covers and pages are painted one at a time between frames (most visible first), so building the
+    // scene never freezes the page. Until its turn, a surface shows its plain base colour.
+    const TEX_SCALE = lowPowerDevice ? 0.6 : 1;
+    const paintJobs: { order: number; run: () => void }[] = [];
+    function paintLater(order: number, color: string, w: number, h: number, paint: (x: CanvasRenderingContext2D) => void) {
+      const blank = mkCanvas(2, 2);
+      const bx = blank.getContext('2d')!;
+      bx.fillStyle = color;
+      bx.fillRect(0, 0, 2, 2);
+      const t = tex(blank);
+      paintJobs.push({
+        order,
+        run: () => {
+          const c = mkCanvas(Math.round(w * TEX_SCALE), Math.round(h * TEX_SCALE));
+          const x = c.getContext('2d')!;
+          x.scale(TEX_SCALE, TEX_SCALE);
+          paint(x);
+          // The size changes, so the GPU copy has to be recreated; upload it now, not mid-animation.
+          t.dispose();
+          t.image = c;
+          t.needsUpdate = true;
+          renderer.initTexture(t);
+        },
+      });
+      return t;
+    }
+    function runPaintJobs() {
+      const job = paintJobs.shift();
+      if (!job || cancelled) return;
+      job.run();
+      setT(runPaintJobs, 16);
+    }
+
     // Paint a fallback cover immediately, then swap in `imageURL` once it loads (if given). Keeps the fallback forever if there's no URL, or if the load fails / is CORS-blocked. 
-    function loadOrPaint(material: THREE.MeshStandardMaterial, imageURL: string | null | undefined, paintFallback: () => HTMLCanvasElement) {
-      material.map = tex(paintFallback());
+    function loadOrPaint(material: THREE.MeshStandardMaterial, imageURL: string | null | undefined, fallback: THREE.Texture) {
+      material.map = fallback;
       material.needsUpdate = true;
       if (!imageURL) return;
       new THREE.TextureLoader().setCrossOrigin('anonymous').load(
@@ -634,11 +670,11 @@ export function BooksShowcase({
       root.add(float);
       bookRoot.add(root);
 
-      const paintSpread = (painter: (x: CanvasRenderingContext2D, w: number, h: number) => void) => {
-        const c = mkCanvas(1024, 1536);
-        painter(c.getContext('2d')!, 1024, 1536);
-        return tex(c);
-      };
+      // The first three books are on screen at the start.
+      const turn = index < VISIBLE ? 0 : 10 + index;
+      const coverColor = cfg.backBg ?? '#22252b';
+      const paintSpread = (painter: (x: CanvasRenderingContext2D, w: number, h: number) => void) =>
+        paintLater(turn + 3, '#faf7ff', 1024, 1536, (x) => painter(x, 1024, 1536));
       // Self-lit so painted pages stay bright and legible against the dark detail backdrop.
       const spreadMat = (map: THREE.Texture, side: THREE.Side) =>
         std({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.5, roughness: 0.92, envMapIntensity: 0.2, side });
@@ -653,23 +689,15 @@ export function BooksShowcase({
       const mBack = std({ bumpMap: laminateBump, bumpScale: 0.0035, roughness: 0.58, envMapIntensity: 0.26 });
       const mSpine = std({ bumpMap: clothBump, bumpScale: 0.006, roughness: 0.78, envMapIntensity: 0.22 });
 
-      loadOrPaint(mFront, cfg.images?.front ?? cfg.coverURL ?? null, () => {
-        const c = mkCanvas(1024, 1536);
-        const ctx = c.getContext('2d')!;
+      loadOrPaint(mFront, cfg.images?.front ?? cfg.coverURL ?? null, paintLater(turn, cfg.spineBg ?? coverColor, 1024, 1536, (ctx) => {
         if (cfg.front) cfg.front(ctx, 1024, 1536);
         else paintDefaultFront(ctx, 1024, 1536, { title: cfg.title, author: cfg.author, bg: cfg.spineBg ?? cfg.backBg ?? '#22252b' });
-        return c;
-      });
-      loadOrPaint(mBack, cfg.images?.back ?? null, () => {
-        const c = mkCanvas(1024, 1536);
-        const ctx = c.getContext('2d')!;
+      }));
+      loadOrPaint(mBack, cfg.images?.back ?? null, paintLater(turn + 2, coverColor, 1024, 1536, (ctx) => {
         if (cfg.back) cfg.back(ctx, 1024, 1536);
         else paintBack(ctx, 1024, 1536, { backBg: cfg.backBg ?? '#22252b', backInk: cfg.backInk ?? '255,255,255' });
-        return c;
-      });
-      loadOrPaint(mSpine, cfg.images?.spine ?? null, () => {
-        const c = mkCanvas(220, 1536);
-        const ctx = c.getContext('2d')!;
+      }));
+      loadOrPaint(mSpine, cfg.images?.spine ?? null, paintLater(turn + 1, cfg.spineBg ?? coverColor, 220, 1536, (ctx) => {
         if (cfg.spine) cfg.spine(ctx, 220, 1536);
         else
           paintSpine(ctx, 220, 1536, {
@@ -679,8 +707,7 @@ export function BooksShowcase({
             title: cfg.title,
             author: cfg.author,
           });
-        return c;
-      });
+      }));
 
       const backPivot = new THREE.Group();
       backPivot.position.set(-W / 2 - HINGE_OVERLAP, 0, BPIVOT_Z);
@@ -1491,16 +1518,13 @@ export function BooksShowcase({
 
     let rafId = 0;
     let isInViewport = true;
-    let lastFrameTime = 0;
-    const frameInterval = lowPowerDevice ? 1000 / 30 : 0;
+    let shadersReady = false;
     function animate(timestamp = performance.now()) {
-      if (cancelled || !isInViewport || document.hidden) {
+      if (cancelled || !shadersReady || !isInViewport || document.hidden) {
         rafId = 0;
         return;
       }
       rafId = requestAnimationFrame(animate);
-      if (timestamp - lastFrameTime < frameInterval) return;
-      lastFrameTime = timestamp;
       timer.update(timestamp);
       const dt = Math.min(timer.getDelta(), 0.05);
       const t = timer.getElapsed();
@@ -1556,15 +1580,19 @@ export function BooksShowcase({
     }
 
     function resumeAnimation() {
-      if (!rafId && !cancelled && isInViewport && !document.hidden) animate();
+      if (!rafId && !cancelled && shadersReady && isInViewport && !document.hidden) animate();
     }
 
     // Entrance + resize
     function relayout() {
       const r = root!.getBoundingClientRect();
-      dims.w = Math.max(1, Math.round(r.width));
-      dims.h = Math.max(1, Math.round(r.height));
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPowerDevice ? 1.25 : 1.75));
+      const w = Math.max(1, Math.round(r.width));
+      const h = Math.max(1, Math.round(r.height));
+      // Phones fire resize events whenever the address bar moves; only a real size change matters.
+      if (w === dims.w && h === dims.h && renderer.getPixelRatio() === pixelRatio()) return;
+      dims.w = w;
+      dims.h = h;
+      renderer.setPixelRatio(pixelRatio());
       renderer.setSize(dims.w, dims.h);
       camera.aspect = dims.w / dims.h;
       camera.updateProjectionMatrix();
@@ -1593,7 +1621,13 @@ export function BooksShowcase({
     });
     rebuildHitMeshes();
     camTo('hero');
-    animate();
+    paintJobs.sort((a, b) => a.order - b.order);
+    runPaintJobs();
+    // The GPU compiles in the background; drawing before that would make the page wait for it.
+    renderer.compileAsync(scene, camera).then(() => {
+      shadersReady = true;
+      resumeAnimation();
+    });
 
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
