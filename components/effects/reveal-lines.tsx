@@ -8,7 +8,6 @@ interface RevealLinesProps {
   className?: string;
   lineStagger?: number;
   delay?: number;
-  gateOnReady?: boolean;
   level?: 1 | 2;
 }
 
@@ -18,10 +17,9 @@ export function RevealLines({
   className,
   lineStagger = 0,
   delay = 0,
-  gateOnReady = false,
   level = 2,
 }: RevealLinesProps) {
-  const { ref, visible } = useRevealVisible<HTMLHeadingElement>(gateOnReady);
+  const { ref, visible } = useRevealVisible<HTMLHeadingElement>();
 
   const content = lines.map((line, index) => {
     const style: CSSProperties = {

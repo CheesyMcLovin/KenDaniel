@@ -11,7 +11,7 @@ interface Reveal3DProps {
 
 /** Flip-in reveal: rotates down from a tilted-back position into place, like a card being set down. */
 export function Reveal3D({ children, delay = 0, className }: Reveal3DProps) {
-  const { ref, visible } = useRevealVisible<HTMLDivElement>(false);
+  const { ref, visible } = useRevealVisible<HTMLDivElement>();
 
   return (
     <div ref={ref} className={className} style={{ perspective: "1000px" }}>

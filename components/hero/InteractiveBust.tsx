@@ -23,8 +23,6 @@ const LONG_PRESS_MS = 250;
 const TIP_KEY = "bust-pull-tip-shown";
 
 interface InteractiveBustProps {
-  /** Becomes true once the hero entrance finishes; triggers one automatic wave. */
-  entranceDone: boolean;
   /** Increment to play the wave (the "say hi" pill). Works under reduced motion too. */
   waveSignal: number;
   reducedMotion: boolean;
@@ -42,7 +40,7 @@ function rubberBand(dx: number, dy: number): [number, number] {
  * pinched (stretch, squint, blush, "ouch!"). Without WebGL he is a still image. Never captures the
  * wheel, and touch swipes scroll the page.
  */
-export function InteractiveBust({ entranceDone, waveSignal, reducedMotion }: InteractiveBustProps) {
+export function InteractiveBust({ waveSignal, reducedMotion }: InteractiveBustProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const state = useRef<BustState>(createBustState());
@@ -117,15 +115,15 @@ export function InteractiveBust({ entranceDone, waveSignal, reducedMotion }: Int
       .catch(() => {});
   }, [sceneReady]);
 
-  // Once the entrance is over: wave right away, then every 10 seconds while he can be seen.
+  // Wave right away, then every 10 seconds while he can be seen.
   useEffect(() => {
-    if (!entranceDone || !sceneReady || reducedMotion) return;
+    if (!sceneReady || reducedMotion) return;
     wave();
     const id = window.setInterval(() => {
       if (state.current.onScreen && !document.hidden) wave();
     }, WAVE_EVERY_MS);
     return () => window.clearInterval(id);
-  }, [entranceDone, sceneReady, reducedMotion, wave]);
+  }, [sceneReady, reducedMotion, wave]);
 
   // The "say hi" pill. Only a new click counts, not `wave` changing identity.
   const lastSignal = useRef(waveSignal);

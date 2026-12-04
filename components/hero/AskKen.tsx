@@ -23,7 +23,7 @@ function findAnswer(question: string): string {
   return best.answer;
 }
 
-export function AskKen({ start, reducedMotion }: { start: boolean; reducedMotion: boolean }) {
+export function AskKen({ reducedMotion }: { reducedMotion: boolean }) {
   const inputId = useId();
   const [value, setValue] = useState("");
   const [answer, setAnswer] = useState<{ q: string; a: string } | null>(null);
@@ -40,12 +40,7 @@ export function AskKen({ start, reducedMotion }: { start: boolean; reducedMotion
   }
 
   return (
-    <motion.div
-      className="relative w-full max-w-[34rem]"
-      initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-      animate={reducedMotion || start ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-      transition={{ duration: 0.6, ease: EASE, delay: 0.85 }}
-    >
+    <div className="relative w-full max-w-[34rem]">
       <AnimatePresence>
         {answer && (
           <motion.div
@@ -99,10 +94,13 @@ export function AskKen({ start, reducedMotion }: { start: boolean; reducedMotion
           autoComplete="off"
           className="min-w-0 flex-1 self-stretch bg-transparent text-base text-[var(--text)] outline-none placeholder:text-[var(--muted)]"
         />
-        <button type="submit" className={`${styles.pillSolid} h-10 shrink-0 cursor-pointer rounded-full px-5 text-[14px] font-medium`}>
+        <button
+          type="submit"
+          className={`${styles.pillSolid} h-10 shrink-0 cursor-pointer rounded-full px-5 text-[14px] font-medium`}
+        >
           Ask
         </button>
       </form>
-    </motion.div>
+    </div>
   );
 }

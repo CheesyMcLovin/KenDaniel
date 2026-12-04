@@ -2,29 +2,26 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
 import { FileText, Mail } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
 import { SiGithub } from "react-icons/si";
 import { heroContent } from "@/content/hero";
 import styles from "./landing-hero.module.css";
 
-const EASE = [0.2, 0.8, 0.2, 1] as const;
-
 /** Rolls to the next role every 3s; the first role is repeated at the end so the roll can wrap without jumping. */
-function RoleSlot({ active, reducedMotion }: { active: boolean; reducedMotion: boolean }) {
+function RoleSlot({ reducedMotion }: { reducedMotion: boolean }) {
   const roles = heroContent.roles;
   const [index, setIndex] = useState(0);
   const [animate, setAnimate] = useState(true);
 
   useEffect(() => {
-    if (!active || reducedMotion) return;
+    if (reducedMotion) return;
     const id = window.setInterval(() => {
       setAnimate(true);
       setIndex((i) => i + 1);
     }, 3000);
     return () => window.clearInterval(id);
-  }, [active, reducedMotion]);
+  }, [reducedMotion]);
 
   function onRollEnd() {
     if (index === roles.length) {
@@ -56,36 +53,28 @@ function RoleSlot({ active, reducedMotion }: { active: boolean; reducedMotion: b
 }
 
 interface HeroIntroProps {
-  start: boolean;
   reducedMotion: boolean;
   cvHref: string | null;
   onLetsTalk: () => void;
 }
 
-export function HeroIntro({ start, reducedMotion, cvHref, onLetsTalk }: HeroIntroProps) {
-  const rise = (i: number) =>
-    ({
-      initial: { opacity: 0, y: 18 },
-      animate: start ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
-      transition: reducedMotion ? { duration: 0 } : { duration: 0.7, ease: EASE, delay: i * 0.08 },
-    });
-
+export function HeroIntro({ reducedMotion, cvHref, onLetsTalk }: HeroIntroProps) {
   const iconPill = "inline-flex h-11 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium";
 
   return (
     <div className="flex flex-col">
-      <motion.p {...rise(0)} className={`${styles.serif} text-[clamp(2.6rem,4.1vw,4rem)] leading-[1.05] italic text-[var(--muted)]`}>
+      <p className={`${styles.serif} text-[clamp(2.6rem,4.1vw,4rem)] leading-[1.05] italic text-[var(--muted)]`}>
         {heroContent.greeting}
-      </motion.p>
-      <motion.p {...rise(1)} className={`${styles.serif} text-[clamp(3.2rem,5.2vw,5rem)] text-[var(--text)]`}>
-        <RoleSlot active={start} reducedMotion={reducedMotion} />
-      </motion.p>
+      </p>
+      <p className={`${styles.serif} text-[clamp(3.2rem,5.2vw,5rem)] text-[var(--text)]`}>
+        <RoleSlot reducedMotion={reducedMotion} />
+      </p>
 
-      <motion.p {...rise(2)} className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-[var(--muted)] sm:text-base">
+      <p className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-[var(--muted)] sm:text-base">
         {heroContent.sub}
-      </motion.p>
+      </p>
 
-      <motion.div {...rise(3)} className="mt-7 flex flex-wrap gap-3">
+      <div className="mt-7 flex flex-wrap gap-3">
         <button
           type="button"
           onClick={onLetsTalk}
@@ -96,9 +85,9 @@ export function HeroIntro({ start, reducedMotion, cvHref, onLetsTalk }: HeroIntr
         <Link href="/about" className={`${styles.pillOutline} inline-flex h-11 items-center rounded-full px-5 text-[15px] font-medium`}>
           About me
         </Link>
-      </motion.div>
+      </div>
 
-      <motion.div {...rise(4)} className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {cvHref && (
           <a href={cvHref} download className={`${styles.iconPill} ${iconPill}`}>
             <FileText className="size-4" aria-hidden /> CV
@@ -113,7 +102,7 @@ export function HeroIntro({ start, reducedMotion, cvHref, onLetsTalk }: HeroIntr
         <a href={`mailto:${heroContent.socials.email}`} className={`${styles.iconPill} ${iconPill}`}>
           <Mail className="size-4" aria-hidden /> Email
         </a>
-      </motion.div>
+      </div>
     </div>
   );
 }

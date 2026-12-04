@@ -22,7 +22,7 @@ export function Footer() {
   // short page or after scrolling on a longer one. Without it, the footer
   // just sat there fully opaque from frame one while everything above it
   // faded in, which read as an abrupt, ungraceful "pop" on short pages.
-  const { ref, visible } = useRevealVisible<HTMLElement>(false);
+  const { ref, visible } = useRevealVisible<HTMLElement>();
 
   return (
     <footer

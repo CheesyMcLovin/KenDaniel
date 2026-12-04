@@ -15,8 +15,6 @@ function randomChar(): string {
 }
 
 interface UseDecryptTextOptions {
-  /** Also wait for the intro loader to finish (hero text shouldn't scramble underneath it). */
-  gateOnReady?: boolean;
   /** Extra delay in ms before the scramble starts, once visible/ready. */
   delay?: number;
 }
@@ -29,8 +27,8 @@ interface UseDecryptTextOptions {
  * the real typeface once resolved).
  */
 export function useDecryptText<T extends HTMLElement>(text: string, options: UseDecryptTextOptions = {}) {
-  const { gateOnReady = false, delay = 0 } = options;
-  const { ref, visible } = useRevealVisible<T>(gateOnReady);
+  const { delay = 0 } = options;
+  const { ref, visible } = useRevealVisible<T>();
   const [display, setDisplay] = useState(text);
   const [isScrambling, setIsScrambling] = useState(false);
   const reducedMotion = usePrefersReducedMotion();

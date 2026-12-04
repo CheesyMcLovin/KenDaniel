@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { useIntroReady } from "@/components/effects/intro-ready-context";
 import { useContactModal } from "@/components/contact/contact-modal-context";
 import { useLiveClock } from "@/lib/hooks/use-live-clock";
 import { LogoMark, GridIcon } from "@/components/ui/icons";
@@ -19,7 +18,6 @@ const navItems = [
 ];
 
 export function Header() {
-  const { ready } = useIntroReady();
   const { openContactModal } = useContactModal();
   const { time, date } = useLiveClock();
   const [isNavOpen, setIsNavOpen] = useState(false);
@@ -33,11 +31,6 @@ export function Header() {
         // header needs to sit in normal flow, or it overlaps the page's own
         // heading instead of pushing it down.
         className={isHome ? "absolute inset-x-0 top-0 z-50" : "sticky top-0 z-50 border-b border-line/60 bg-background/95"}
-        style={{
-          opacity: ready ? 1 : 0,
-          transform: ready ? "translateY(0)" : "translateY(-14px)",
-          transition: "opacity 700ms var(--ease-spring) 150ms, transform 700ms var(--ease-spring) 150ms",
-        }}
       >
         <div
           className={`shell ${isHome ? "max-w-[112rem]" : ""} flex items-center justify-between gap-6 h-[74px] px-5 sm:h-[82px] sm:px-8 ${isHome ? "text-white" : ""}`}

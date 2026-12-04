@@ -6,10 +6,8 @@ import { Footer } from "@/components/layout/footer";
 import { profile } from "@/lib/content/profile";
 import { publicConfig } from "@/lib/config/public";
 import { ScrollProvider } from "@/components/effects/scroll-provider";
-import { IntroReadyProvider } from "@/components/effects/intro-ready-context";
 import { ContactModalProvider } from "@/components/contact/contact-modal-context";
 import { AdaptiveGrid } from "@/components/effects/adaptive-grid";
-import { PageLoader } from "@/components/effects/page-loader";
 import { ContactModal } from "@/components/contact/contact-modal";
 import { PageTransition } from "@/components/effects/page-transition";
 import { MagneticCursorProvider } from "@/components/effects/magnetic-cursor-provider";
@@ -67,28 +65,25 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <IntroReadyProvider>
-          <ScrollProvider>
-            <ContactModalProvider>
-              <UiSoundProvider>
-                <MagneticCursorProvider>
-                  <AdaptiveGrid />
-                  <PageLoader />
-                  <div className="flex min-h-screen flex-col">
-                    <Header />
-                    <div id="main" className="flex-1">
-                      <PageTransition>{children}</PageTransition>
-                    </div>
-                    <Footer />
+        <ScrollProvider>
+          <ContactModalProvider>
+            <UiSoundProvider>
+              <MagneticCursorProvider>
+                <AdaptiveGrid />
+                <div className="flex min-h-screen flex-col">
+                  <Header />
+                  <div id="main" className="flex-1">
+                    <PageTransition>{children}</PageTransition>
                   </div>
-                  <ContactModal />
-                  <SoundToggle />
-                  <SiteDock />
-                </MagneticCursorProvider>
-              </UiSoundProvider>
-            </ContactModalProvider>
-          </ScrollProvider>
-        </IntroReadyProvider>
+                  <Footer />
+                </div>
+                <ContactModal />
+                <SoundToggle />
+                <SiteDock />
+              </MagneticCursorProvider>
+            </UiSoundProvider>
+          </ContactModalProvider>
+        </ScrollProvider>
       </body>
     </html>
   );

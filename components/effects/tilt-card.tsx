@@ -16,7 +16,7 @@ interface TiltCardProps {
  * touch since there's no hover/mousemove to drive it; it just sits flat.
  */
 export function TiltCard({ children, className, maxTilt = 10 }: TiltCardProps) {
-  const { ref, visible } = useRevealVisible<HTMLDivElement>(false);
+  const { ref, visible } = useRevealVisible<HTMLDivElement>();
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
 

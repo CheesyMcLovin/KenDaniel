@@ -13,7 +13,7 @@ interface RevealWordsProps {
 
 /** Splits text into words that slide-up-and-fade in, staggered per word. */
 export function RevealWords({ segments, className, wordStagger = 35, delay = 0 }: RevealWordsProps) {
-  const { ref, visible } = useRevealVisible<HTMLHeadingElement>(false);
+  const { ref, visible } = useRevealVisible<HTMLHeadingElement>();
 
   let wordIndex = 0;
   const rendered: ReactNode[] = [];
