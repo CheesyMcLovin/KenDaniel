@@ -37,7 +37,7 @@ export function LandingHero({ frames, projects, cvHref }: LandingHeroProps) {
       <div className={styles.headerBar} aria-hidden />
       <h1 className="sr-only">Ken Daniel Llamanzares — Software Engineer</h1>
 
-      <div className="shell relative z-10 grid grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-28 pb-32 sm:px-8 lg:h-svh lg:min-h-[720px] lg:grid-cols-[minmax(0,30fr)_minmax(0,40fr)_minmax(0,28fr)] lg:gap-8 lg:pt-[104px] lg:pb-[96px]">
+      <div className="shell relative z-10 grid max-w-[112rem] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-28 pb-32 sm:px-8 lg:h-svh lg:min-h-[720px] lg:grid-cols-[minmax(0,1fr)_minmax(0,38%)_minmax(0,1fr)] lg:gap-8 lg:pt-[104px] lg:pb-[96px]">
         <div className="relative z-20 lg:self-center">
           <HeroIntro start={start} reducedMotion={reducedMotion} cvHref={cvHref} onLetsTalk={openContactModal} />
         </div>
@@ -51,7 +51,7 @@ export function LandingHero({ frames, projects, cvHref }: LandingHeroProps) {
           </div>
         </div>
 
-        <div className="flex min-h-0 lg:max-h-full lg:self-center">
+        <div className="flex min-h-0 lg:max-h-full lg:w-full lg:max-w-[clamp(15rem,24vw,24rem)] lg:self-center lg:justify-self-end">
           <ProjectCards projects={projects} start={start} reducedMotion={reducedMotion} />
         </div>
 

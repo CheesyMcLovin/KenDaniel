@@ -87,7 +87,7 @@ export function HeroBust({ frames, start, reducedMotion }: HeroBustProps) {
     <div className="relative flex h-full w-full flex-col items-center">
       {/* Size container: the avatar takes the area's height (plus a reach down behind the Ask bar on
           desktop) and may spill a little past the column's sides, where its image is empty. */}
-      <div className="relative min-h-0 w-full flex-1 [container-type:size] [--bust-reach:0px] [--bust-width:100cqw] lg:[--bust-reach:116px] lg:[--bust-width:118cqw]">
+      <div className="relative min-h-0 w-full flex-1 [container-type:size] [--bust-reach:0px] [--bust-width:100cqw] lg:[--bust-reach:116px] lg:[--bust-width:104cqw]">
         <div
           className="absolute left-1/2 aspect-[12/13] -translate-x-1/2"
           style={{ bottom: "calc(-1 * var(--bust-reach))", height: "min(calc(100cqh + var(--bust-reach)), calc(var(--bust-width) * 13 / 12))" }}

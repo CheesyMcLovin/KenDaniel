@@ -107,6 +107,20 @@ export const profile = {
   timeline: [
     {
       kind: "experience",
+      title: "Cloud Infrastructure Engineer",
+      organization: "Accenture",
+      location: "Taguig, Philippines",
+      start: "2026-12",
+      end: "Present",
+      bullets: [
+        "Support enterprise Microsoft Azure infrastructure operations across compute, networking, storage, monitoring, backup, security, and access.",
+        "Participate in KT, Playback, and operational readiness activities for cloud infrastructure transition.",
+        "Work with Azure VMs, VNets, NSGs, RBAC, PIM, Key Vault, Azure Policy, Log Analytics, and Recovery Services Vaults.",
+        "Maintain SUDs, SOPs, runbooks, inventories, and operational documentation covering provisioning, incidents, patching, backup/DR, and cloud support processes.",
+      ],
+    },
+    {
+      kind: "experience",
       title: "Associate Software Engineer – Backend Developer",
       organization: "Accenture",
       location: "Taguig, Philippines",

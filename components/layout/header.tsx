@@ -40,7 +40,7 @@ export function Header() {
         }}
       >
         <div
-          className={`shell flex items-center justify-between gap-6 h-[74px] px-5 sm:h-[82px] sm:px-8 ${isHome ? "text-white" : ""}`}
+          className={`shell ${isHome ? "max-w-[112rem]" : ""} flex items-center justify-between gap-6 h-[74px] px-5 sm:h-[82px] sm:px-8 ${isHome ? "text-white" : ""}`}
         >
           <Link
             href="/"
