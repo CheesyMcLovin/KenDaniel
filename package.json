@@ -41,7 +41,10 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "postcss": "^8.5.23",
-    "@grpc/grpc-js": "^1.13.6"
+    "@grpc/grpc-js": "^1.13.6",
+    "jwks-rsa": {
+      "jose": "^5.10.0"
+    }
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
