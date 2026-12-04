@@ -19,6 +19,7 @@ const OUCH_AT = 30;
 const SLIP_AT = 230;
 /** He waves by himself this often. */
 const WAVE_EVERY_MS = 10_000;
+const FIRST_WAVE_MS = 1800;
 const LONG_PRESS_MS = 250;
 const TIP_KEY = "bust-pull-tip-shown";
 
@@ -115,14 +116,18 @@ export function InteractiveBust({ waveSignal, reducedMotion }: InteractiveBustPr
       .catch(() => {});
   }, [sceneReady]);
 
-  // Wave right away, then every 10 seconds while he can be seen.
+  // Wave once, then every 10 seconds while he can be seen.
   useEffect(() => {
     if (!sceneReady || reducedMotion) return;
-    wave();
+    // The first wave waits for the opening (he comes into focus, then the text) to finish.
+    const first = window.setTimeout(wave, FIRST_WAVE_MS);
     const id = window.setInterval(() => {
       if (state.current.onScreen && !document.hidden) wave();
     }, WAVE_EVERY_MS);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
   }, [sceneReady, reducedMotion, wave]);
 
   // The "say hi" pill. Only a new click counts, not `wave` changing identity.

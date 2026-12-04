@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type CSSProperties, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { askChips, askFallback, askPairs } from "@/content/hero";
 import styles from "./landing-hero.module.css";
@@ -40,7 +40,7 @@ export function AskKen({ reducedMotion }: { reducedMotion: boolean }) {
   }
 
   return (
-    <div className="relative w-full max-w-[34rem]">
+    <div className={`${styles.riseIn} relative z-10 w-full max-w-[34rem]`} style={{ "--i": 5 } as CSSProperties}>
       <AnimatePresence>
         {answer && (
           <motion.div

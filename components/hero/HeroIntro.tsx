@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { FileText, Mail } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
 import { SiGithub } from "react-icons/si";
@@ -52,6 +52,9 @@ function RoleSlot({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
+/** Place in the opening sequence (see landing-hero.module.css). */
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
+
 interface HeroIntroProps {
   reducedMotion: boolean;
   cvHref: string | null;
@@ -63,18 +66,18 @@ export function HeroIntro({ reducedMotion, cvHref, onLetsTalk }: HeroIntroProps)
 
   return (
     <div className="flex flex-col">
-      <p className={`${styles.serif} text-[clamp(2.6rem,4.1vw,4rem)] leading-[1.05] italic text-[var(--muted)]`}>
+      <p style={order(0)} className={`${styles.riseIn} ${styles.serif} text-[clamp(2.6rem,4.1vw,4rem)] leading-[1.05] italic text-[var(--muted)]`}>
         {heroContent.greeting}
       </p>
-      <p className={`${styles.serif} text-[clamp(3.2rem,5.2vw,5rem)] text-[var(--text)]`}>
+      <p style={order(1)} className={`${styles.riseIn} ${styles.serif} text-[clamp(3.2rem,5.2vw,5rem)] text-[var(--text)]`}>
         <RoleSlot reducedMotion={reducedMotion} />
       </p>
 
-      <p className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-[var(--muted)] sm:text-base">
+      <p style={order(2)} className={`${styles.riseIn} mt-5 max-w-[34ch] text-[15px] leading-relaxed text-[var(--muted)] sm:text-base`}>
         {heroContent.sub}
       </p>
 
-      <div className="mt-7 flex flex-wrap gap-3">
+      <div style={order(3)} className={`${styles.riseIn} mt-7 flex flex-wrap gap-3`}>
         <button
           type="button"
           onClick={onLetsTalk}
@@ -87,7 +90,7 @@ export function HeroIntro({ reducedMotion, cvHref, onLetsTalk }: HeroIntroProps)
         </Link>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div style={order(4)} className={`${styles.riseIn} mt-4 flex flex-wrap gap-2`}>
         {cvHref && (
           <a href={cvHref} download className={`${styles.iconPill} ${iconPill}`}>
             <FileText className="size-4" aria-hidden /> CV

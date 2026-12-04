@@ -226,8 +226,54 @@
   background: var(--card);
 }
 
+/* ---- opening: the avatar comes into focus, then the text, then everything around it ----
+   Plain CSS, so it starts with the first paint. --i is the item's place in its group. */
+
+.focusIn {
+  animation: focus-in 1300ms var(--ease) backwards;
+}
+
+.riseIn {
+  animation: rise-in 700ms var(--ease) backwards;
+  animation-delay: calc(850ms + var(--i, 0) * 110ms);
+}
+
+.slideIn {
+  animation: slide-in 700ms var(--ease) backwards;
+  animation-delay: calc(1250ms + var(--i, 0) * 90ms);
+}
+
+@keyframes focus-in {
+  from {
+    opacity: 0.35;
+    filter: blur(22px);
+    scale: 1.05;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 18px;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: 36px 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tick {
     transition: none;
+  }
+
+  .focusIn,
+  .riseIn,
+  .slideIn {
+    animation: none;
   }
 }

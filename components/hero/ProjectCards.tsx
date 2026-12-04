@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type UIEvent } from "react";
+import { useState, type CSSProperties, type UIEvent } from "react";
 import { AudioLines, Landmark, ShieldCheck, SquareTerminal, Thermometer, Users, Waves, Workflow } from "lucide-react";
 import type { HeroProject, ProjectIcon } from "@/content/hero";
 import { CardArt } from "./CardArt";
@@ -58,10 +58,14 @@ export function ProjectCards({ projects }: ProjectCardsProps) {
         data-lenis-prevent
         className={`${styles.cardList} -mx-1 flex min-h-0 snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 lg:snap-none lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:pr-2 lg:pb-10`}
       >
-        {projects.map((project) => {
+        {projects.map((project, i) => {
           const Icon = ICONS[project.icon];
           return (
-            <div key={project.id} className="w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-full">
+            <div
+              key={project.id}
+              className={`${styles.slideIn} w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-full`}
+              style={{ "--i": i } as CSSProperties}
+            >
               <Link href={project.href} className={`${styles.card} flex flex-col overflow-hidden`}>
                 <div className="flex flex-col gap-1.5 p-4 pb-3">
                   <div className="flex items-center gap-2.5 text-[12px] text-[var(--muted)]">

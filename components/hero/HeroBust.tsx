@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { InteractiveBust } from "./InteractiveBust";
 import styles from "./landing-hero.module.css";
 
@@ -80,7 +80,7 @@ export function HeroBust({ frames, reducedMotion }: HeroBustProps) {
                 ref={(el) => {
                   frameRefs.current[i] = el;
                 }}
-                className="absolute inset-0"
+                className={`${styles.focusIn} absolute inset-0`}
                 style={frameStyle(i)}
               >
                 <InteractiveBust waveSignal={waveSignal} reducedMotion={reducedMotion} />
@@ -101,7 +101,7 @@ export function HeroBust({ frames, reducedMotion }: HeroBustProps) {
         </div>
       </div>
 
-      <div className="absolute top-[8%] right-0 z-30 flex flex-col items-end gap-2">
+      <div className={`${styles.riseIn} absolute top-[8%] right-0 z-30 flex flex-col items-end gap-2`} style={{ "--i": 5 } as CSSProperties}>
         <button
           type="button"
           onClick={() => setWaveSignal((n) => n + 1)}
