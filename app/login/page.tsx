@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { firebaseAuth } from "@/lib/firebase/client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +32,7 @@ export default function LoginPage() {
       }
 
       // Only ever continue to an admin page, never to another site named in the link.
-      const requested = searchParams.get("redirect") ?? "";
+      const requested = new URLSearchParams(window.location.search).get("redirect") ?? "";
       const redirectTo = /^\/admin(\/[\w/-]*)?$/.test(requested) ? requested : "/admin";
       router.push(redirectTo);
       router.refresh();
