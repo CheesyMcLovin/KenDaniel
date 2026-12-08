@@ -1,3 +1,5 @@
+import { certifications, certLine } from "@/content/certifications";
+
 /**
  * Single source of truth for static personal content, sourced from the
  * resume. Phone number and the listed reference are intentionally excluded
@@ -89,21 +91,7 @@ export const profile = {
       "Linux",
     ],
   },
-  certifications: [
-    "Certified Partner Specialist: Gemini Enterprise Agent Development – Google, 2026",
-    "Certified Partner Specialist: Gemini Enterprise Deployment – Google, 2026",
-    "Google AI Professional Certificate – Google, 2026",
-    "Google AI Essentials Specialization – Google, 2026",
-    "AWS Generative AI and AI Agents with Amazon Bedrock – AWS, 2026",
-    "AWS Agentic AI Demonstrated Microcredential – AWS, 2026",
-    "OpenAI Consultative Solutions Practitioner – OpenAI, 2026",
-    "OpenAI AI Foundations Certification – OpenAI, 2026",
-    "Reinvention with Agentic AI – Accenture, 2026",
-    "Introduction to Modern AI – Cisco Networking Academy",
-    "Lean Six Sigma Yellow Belt – Council for Six Sigma",
-    "Computer System Servicing NC II – TESDA National Certification",
-    "Safety Officer 2 (SO2) – DOLE-accredited Safety Officer Training",
-  ],
+  certifications: certifications.map(certLine),
   timeline: [
     {
       kind: "experience",
@@ -178,3 +166,12 @@ export function programYears(): number {
   const endYear = Number(education.end.slice(0, 4));
   return endYear - startYear;
 }
+
+/** Skill groups, in display order, for the About page and the home tech stack. */
+export const skillGroups = [
+  { label: "Core competencies", values: profile.skills.coreCompetencies },
+  { label: "Database & cloud", values: profile.skills.databaseAndCloud },
+  { label: "Languages", values: profile.skills.languages },
+  { label: "Frameworks & libraries", values: profile.skills.frameworks },
+  { label: "Tools & platforms", values: profile.skills.tools },
+];

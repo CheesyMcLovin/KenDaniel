@@ -3,6 +3,8 @@ import { LandingHero } from "@/components/hero/LandingHero";
 import { bustFrames, heroProjects } from "@/content/hero";
 import { ScrollStroke } from "@/components/home/scroll-stroke";
 import { ProjectBooks } from "@/components/projects/project-books";
+import { TrophyShelf } from "@/components/certifications/TrophyShelf";
+import { TechStackSection } from "@/components/home/tech-stack-section";
 import { StatsSection } from "@/components/home/stats-section";
 import { ScrollExpand } from "@/components/effects/scroll-expand";
 import { ParallaxGallery } from "@/components/effects/parallax-gallery";
@@ -21,7 +23,7 @@ export default async function HomePage() {
         scrollHint="Scroll"
         useWindowScroll
       >
-        <h2>{profile.title}</h2>
+        <h2>Cloud Infrastructure Engineer</h2>
         <p>{profile.location}</p>
       </ScrollExpand>
       <ScrollStroke />
@@ -32,6 +34,8 @@ export default async function HomePage() {
         </h2>
         <ProjectBooks projects={allProjects} />
       </section>
+      <TrophyShelf />
+      <TechStackSection />
       <StatsSection projectsCount={allProjects.length} />
     </main>
   );

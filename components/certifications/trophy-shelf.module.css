@@ -1,0 +1,444 @@
+/* Trophy shelf. Every colour comes from the variables set by `shelfTheme` (TrophyShelf.tsx). */
+.root {
+  /* Confetti from an edge trophy must not widen the page on phones. */
+  overflow-x: clip;
+  --ease: var(--ease-spring-snappy);
+  --cols: 3;
+  --row: 176px;
+  --lip: 24px;
+  --edge: 8px;
+}
+@media (min-width: 768px) {
+  .root {
+    --cols: 4;
+    --row: 206px;
+  }
+}
+@media (min-width: 1024px) {
+  .root {
+    --cols: 5;
+    --row: 226px;
+  }
+}
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* The unit: a wooden frame around a back panel. */
+.unit {
+  position: relative;
+  border-radius: var(--radius-card-sm);
+  background: var(--shelf-wood);
+  padding: 14px 14px 0;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.35),
+    0 30px 60px -40px var(--shelf-glow);
+}
+.unit::after {
+  /* Plinth under the unit. */
+  content: "";
+  display: block;
+  height: 14px;
+  margin: 0 -14px;
+  border-radius: 0 0 var(--radius-card-sm) var(--radius-card-sm);
+  background: var(--shelf-wood-edge);
+}
+
+/* Back panel with a shelf board at the bottom of every row: top highlight, front lip, dark edge. */
+.shelf {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: var(--row);
+  border-radius: 10px 10px 0 0;
+  background:
+    linear-gradient(
+        to bottom,
+        transparent calc(var(--row) - var(--lip) - var(--edge)),
+        rgb(255 255 255 / 0.4) calc(var(--row) - var(--lip) - var(--edge)),
+        rgb(255 255 255 / 0.4) calc(var(--row) - var(--lip) - var(--edge) + 2px),
+        var(--shelf-wood) calc(var(--row) - var(--lip) - var(--edge) + 2px),
+        var(--shelf-wood) calc(var(--row) - var(--edge)),
+        var(--shelf-wood-edge) calc(var(--row) - var(--edge)),
+        var(--shelf-wood-edge) var(--row)
+      )
+      0 0 / 100% var(--row),
+    /* Shadow each board casts on the panel below it. */
+      linear-gradient(to bottom, var(--shelf-shadow), transparent 22px) 0 0 / 100% var(--row),
+    var(--shelf-bg);
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 6px var(--edge);
+}
+
+/* The trophy button: everything above the lip. */
+.trophy {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 12px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.trophy:focus-visible {
+  outline: 2px solid var(--shelf-accent);
+  outline-offset: -2px;
+}
+
+/* Layers, outermost first: drop-in, hover lift, idle wobble, resting tilt/scale/tint. */
+.drop,
+.lift,
+.wobble,
+.rest {
+  transform-origin: 50% 100%;
+}
+.drop {
+  position: relative;
+  display: block;
+  width: min(100%, calc((var(--row) - var(--lip) - var(--edge) - 22px) * 0.83));
+}
+.lift {
+  transition: transform 0.5s var(--ease);
+}
+.rest {
+  position: relative;
+  aspect-ratio: 100 / 120;
+}
+.rest img {
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.featured .drop {
+  width: min(100%, calc((var(--row) - var(--lip) - var(--edge) - 10px) * 0.83));
+}
+
+.glow {
+  position: absolute;
+  inset: 8% -10% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--shelf-glow), transparent);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  pointer-events: none;
+}
+.featured .glow {
+  opacity: 0.7;
+}
+.trophy[data-active="true"] .glow {
+  opacity: 1;
+}
+.trophy[data-active="true"] .lift {
+  transform: translateY(-8px) rotate(-4deg);
+}
+
+/* The plaque on the lip. */
+.plaque {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 100%;
+  height: calc(var(--lip) - 6px);
+  margin: 3px 0;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--shelf-plaque);
+  color: var(--shelf-muted);
+  font-size: 10px;
+  line-height: calc(var(--lip) - 6px);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.12);
+  transition: color 0.3s var(--ease);
+  pointer-events: none;
+}
+.cell[data-active="true"] .plaque {
+  color: var(--shelf-accent);
+}
+
+/* Dust puff on landing. */
+.dust {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  pointer-events: none;
+}
+.dust span {
+  position: absolute;
+  left: -3px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--shelf-dust);
+  opacity: 0;
+}
+
+/* Restock: drop in one by one (--i), squash on landing, bounce, settle. */
+.waiting .drop {
+  opacity: 0;
+}
+.restock .drop {
+  animation: drop 0.8s linear calc(var(--i) * 110ms) both;
+}
+.restock .dust span {
+  animation: puff 0.6s var(--ease-out-cubic) calc(var(--i) * 110ms + 380ms) both;
+}
+.wobbleA {
+  animation: wobbleA 0.8s var(--ease-spring-soft);
+}
+.wobbleB {
+  animation: wobbleB 0.8s var(--ease-spring-soft);
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-140%);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  12% {
+    opacity: 1;
+  }
+  48% {
+    transform: translateY(0) scale(0.97, 1.05);
+    animation-timing-function: var(--ease-out-cubic);
+  }
+  58% {
+    transform: translateY(0) scale(1.08, 0.9);
+    animation-timing-function: var(--ease-out-cubic);
+  }
+  74% {
+    transform: translateY(-7%) scale(0.98, 1.03);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  86% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes puff {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+  }
+}
+@keyframes wobbleA {
+  20% {
+    transform: rotate(-3deg);
+  }
+  45% {
+    transform: rotate(2.2deg);
+  }
+  70% {
+    transform: rotate(-1deg);
+  }
+}
+@keyframes wobbleB {
+  20% {
+    transform: rotate(-3deg);
+  }
+  45% {
+    transform: rotate(2.2deg);
+  }
+  70% {
+    transform: rotate(-1deg);
+  }
+}
+
+/* Click: pop and spin, a ring and a burst of confetti. popA/popB alternate so each click restarts it. */
+.popA,
+.popB {
+  transform-origin: 50% 100%;
+}
+.popA {
+  animation: pop 0.9s var(--ease-spring) both;
+}
+.popB {
+  animation: pop2 0.9s var(--ease-spring) both;
+}
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 2;
+  pointer-events: none;
+}
+.ring {
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--shelf-accent);
+  opacity: 0;
+  animation: ring 0.7s var(--ease-out-cubic) forwards;
+}
+.bit {
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) / -2);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 2px;
+  background: var(--c);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--shelf-accent) 25%, transparent);
+  opacity: 0;
+  animation: bit 1s var(--ease-out-quart) var(--d) forwards;
+}
+@keyframes pop {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: translateY(4px) scale(1.1, 0.86);
+  }
+  45% {
+    transform: perspective(500px) translateY(-26px) scale(0.96, 1.06) rotateY(220deg);
+  }
+  72% {
+    transform: perspective(500px) translateY(0) scale(1.06, 0.94) rotateY(360deg);
+  }
+  100% {
+    transform: perspective(500px) rotateY(360deg);
+  }
+}
+@keyframes pop2 {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: translateY(4px) scale(1.1, 0.86);
+  }
+  45% {
+    transform: perspective(500px) translateY(-26px) scale(0.96, 1.06) rotateY(220deg);
+  }
+  72% {
+    transform: perspective(500px) translateY(0) scale(1.06, 0.94) rotateY(360deg);
+  }
+  100% {
+    transform: perspective(500px) rotateY(360deg);
+  }
+}
+@keyframes ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes bit {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 28px)) rotate(var(--r)) scale(1);
+  }
+}
+
+/* Plaque card */
+.card {
+  z-index: 30;
+  width: 288px;
+  border: 1px solid var(--shelf-card-border);
+  border-radius: var(--radius-card-sm);
+  background: var(--shelf-plaque);
+  color: var(--shelf-text);
+  padding: 16px 18px;
+  box-shadow: 0 24px 48px -24px var(--shelf-glow);
+  animation: cardIn 0.25s var(--ease);
+}
+.cardFloat {
+  position: absolute;
+}
+.cardBelow {
+  position: relative;
+  width: auto;
+  margin-top: 14px;
+}
+.badge {
+  border-radius: var(--radius-pill);
+  background: var(--shelf-badge);
+  color: var(--shelf-accent);
+  padding: 2px 9px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* Reduced motion: already on the shelves; hover only changes the glow. */
+.calm .drop,
+.calm .dust span {
+  animation: none;
+  opacity: 1;
+}
+.calm .dust {
+  display: none;
+}
+.calm .lift {
+  transition: none;
+}
+.calm .trophy[data-active="true"] .lift {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+  .drop,
+  .dust span,
+  .wobbleA,
+  .wobbleB,
+  .popA,
+  .popB,
+  .card {
+    animation: none !important;
+  }
+  .waiting .drop {
+    opacity: 1;
+  }
+  .lift {
+    transition: none;
+  }
+  .trophy[data-active="true"] .lift {
+    transform: none;
+  }
+}

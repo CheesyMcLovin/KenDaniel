@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { profile, programYears } from "@/lib/content/profile";
+import { profile, programYears, skillGroups } from "@/lib/content/profile";
 import { RevealFade } from "@/components/effects/reveal-fade";
 import { RevealTextLines } from "@/components/effects/reveal-text-lines";
 import { ScrollFocus } from "@/components/effects/scroll-focus";
@@ -19,14 +19,6 @@ export const metadata: Metadata = {
   title: "About",
   description: profile.summary,
 };
-
-const skillGroups = [
-  { label: "Core competencies", values: profile.skills.coreCompetencies },
-  { label: "Database & cloud", values: profile.skills.databaseAndCloud },
-  { label: "Languages", values: profile.skills.languages },
-  { label: "Frameworks & libraries", values: profile.skills.frameworks },
-  { label: "Tools & platforms", values: profile.skills.tools },
-];
 
 const stats = [
   { value: programYears(), suffix: "", label: "Years in CpE" },
